@@ -1,0 +1,92 @@
+/* ========================================================================= /
+/ BERKAS: css/style.css                                                     /
+/ Gaya visual tambahan di luar Tailwind CSS untuk Portal SIDURU Sukapura    /
+/ ========================================================================= */
+​/* Pengaturan tipografi dasar & mencegah scroll horizontal tidak sengaja */
+html, body {
+font-family: 'Inter', system-ui, -apple-system, sans-serif;
+background-color: #f4f7f5;
+color: #0f172a;
+overflow-x: hidden;
+-webkit-tap-highlight-color: transparent;
+}
+​/* Pola latar belakang Hero bertema sawah terasering & lumbung padi Karawang */
+.hero-pattern {
+background-color: #064e3b;
+background-image:
+radial-gradient(circle at 85% 20%, rgba(245, 158, 11, 0.22) 0%, transparent 45%),
+radial-gradient(circle at 12% 85%, rgba(16, 185, 129, 0.28) 0%, transparent 50%),
+linear-gradient(135deg, #022c22 0%, #064e3b 48%, #047857 100%);
+}
+​/* Animasi transisi halus saat berpindah menu */
+.page-section {
+animation: fadeSlideUp 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+}
+@keyframes fadeSlideUp {
+from {
+opacity: 0;
+transform: translateY(10px);
+}
+to {
+opacity: 1;
+transform: translateY(0);
+}
+}
+​/* Animasi denyut merah untuk tombol/ikon Pos Darurat */
+@keyframes pulseRing {
+0% {
+transform: scale(0.95);
+box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.65);
+}
+70% {
+transform: scale(1);
+box-shadow: 0 0 0 10px rgba(220, 38, 38, 0);
+}
+100% {
+transform: scale(0.95);
+box-shadow: 0 0 0 0 rgba(220, 38, 38, 0);
+}
+}
+.pulse-emergency {
+animation: pulseRing 2s infinite;
+}
+​/* Menyembunyikan scrollbar pada navigasi horizontal tablet */
+.no-scrollbar::-webkit-scrollbar {
+display: none;
+}
+.no-scrollbar {
+-ms-overflow-style: none;
+scrollbar-width: none;
+}
+​/* Garis vertikal penghubung bagan struktur organisasi desa */
+.org-line-v {
+width: 2px;
+background: linear-gradient(to bottom, #059669, #a7f3d0);
+}
+​/* Tooltip melayang untuk grafik D3.js APBDes */
+.d3-tooltip {
+position: fixed;
+pointer-events: none;
+opacity: 0;
+transition: opacity 0.15s ease;
+z-index: 80;
+}
+​/* Ruang aman di bagian bawah pada layar HP agar konten tidak tertutup Bottom Nav */
+@media (max-width: 767px) {
+body {
+padding-bottom: 76px;
+}
+}
+​/* Efek angkat ringan pada kartu interaktif saat diarahkan kursor */
+.card-hover {
+transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+}
+.card-hover:hover {
+transform: translateY(-3px);
+box-shadow: 0 14px 32px -12px rgba(6, 78, 59, 0.18);
+}
+​/* Penyesuaian rapi saat foto pegawai dipotong persegi/portrait */
+.foto-pegawai-cover {
+object-fit: cover;
+object-position: center 20%;
+}
