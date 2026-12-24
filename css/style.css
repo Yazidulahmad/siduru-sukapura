@@ -16,7 +16,7 @@ background-color: #064e3b !important;
 background-image:
 radial-gradient(circle at 85% 20%, rgba(245, 158, 11, 0.22) 0%, transparent 45%),
 radial-gradient(circle at 12% 85%, rgba(16, 185, 129, 0.28) 0%, transparent 50%),
-linear-gradient(135deg, #022c22 0%, #064e3b 48%, #047857 100%);
+linear-gradient(135deg, #022c22 0%, #064e3b 48%, #047857 100%) !important;
 }
 ​/* Animasi transisi halus saat berpindah menu */
 .page-section {
