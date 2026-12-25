@@ -1,0 +1,1153 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+  <!-- ===================================================================== -->
+  <!-- 1. HEAD: METADATA, RESPONSIVE VIEWPORT, FONTS, TAILWIND & D3.JS       -->
+  <!-- ===================================================================== -->
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SIDURU — Sistem Informasi Desa Sukapura, Rawamerta, Karawang</title>
+  <meta name="description" content="Portal Resmi SIDURU (Sistem Informasi Desa Unggul Rempug Uninga) Pemerintah Desa Sukapura, Kec. Rawamerta, Kab. Karawang, Jawa Barat 41382." />
+
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    // Konfigurasi palet warna khas Pemerintah Desa Sukapura / Karawang (Hijau Padi & Emas)
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            desa: {
+              50: '#ecfdf5',
+              100: '#d1fae5',
+              200: '#a7f3d0',
+              300: '#6ee7b7',
+              400: '#34d399',
+              500: '#10b981',
+              600: '#059669',
+              700: '#047857',
+              800: '#065f46',
+              900: '#064e3b',
+              950: '#022c22',
+            },
+            padi: {
+              50: '#fffbeb',
+              100: '#fef3c7',
+              400: '#fbbf24',
+              500: '#f59e0b',
+              600: '#d97706',
+              700: '#b45309',
+            }
+          },
+          boxShadow: {
+            'soft': '0 4px 20px -2px rgba(6, 78, 59, 0.08)',
+            'card': '0 10px 30px -10px rgba(6, 78, 59, 0.12)',
+            'emergency': '0 8px 25px -5px rgba(220, 38, 38, 0.25)',
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Font Awesome 6 Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer" />
+
+  <!-- D3.js v7 untuk Visualisasi Data Keuangan Desa (APBDes) -->
+  <script src="https://d3js.org/d3.v7.min.js"></script>
+
+  <!-- Berkas CSS Kustom Terpisah (Path relatif aman untuk GitHub Pages) -->
+  <link rel="stylesheet" href="./css/style.css" />
+</head>
+<body class="antialiased selection:bg-desa-200 selection:text-desa-950">
+
+  <!-- ===================================================================== -->
+  <!-- CATATAN UNTUK ADMIN DESA:                                             -->
+  <!-- Untuk GANTI NAMA perangkat, NOMOR WHATSAPP, FOTO pegawai/UMKM,        -->
+  <!-- alamat, jam layanan, & link Google Maps, cukup edit file: js/data.js  -->
+  <!-- Seluruh teks & kontak di halaman ini otomatis ikut berubah!           -->
+  <!-- ===================================================================== -->
+
+  <!-- Topbar Informasi Resmi & Status Sinkronisasi Online -->
+  <div class="bg-desa-950 text-desa-50 text-xs py-2 px-3 sm:px-6 border-b border-desa-800/70">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-3 flex-wrap">
+        <a id="topAlamatLink" href="https://maps.app.goo.gl/N9zggCvzTcp4SLCd9" target="_blank" rel="noopener noreferrer"
+           class="inline-flex items-center gap-1.5 hover:text-padi-400 transition">
+          <i class="fa-solid fa-location-dot text-padi-400"></i>
+          <span id="topAlamatText" class="truncate max-w-[240px] sm:max-w-none">Desa Sukapura, Kec. Rawamerta, Kab. Karawang 41382</span>
+        </a>
+        <span class="hidden md:inline text-desa-700">|</span>
+        <span class="hidden md:inline-flex items-center gap-1.5 text-desa-200">
+          <i class="fa-regular fa-clock text-padi-400"></i>
+          <span id="topJamLayanan">Senin–Jumat: 08.00–15.00 WIB</span>
+        </span>
+      </div>
+      <div class="flex items-center gap-2 ml-auto">
+        <!-- Indikator Status Koneksi Real-Time -->
+        <button id="btnConnectionInfo" type="button"
+                class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-desa-900 border border-desa-700 hover:border-desa-500 transition text-[11px] font-medium">
+          <span id="connDot" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+          <span id="connText">Menghubungkan...</span>
+        </button>
+        <button type="button" onclick="siduruApp.navigate('darurat')"
+                class="hidden sm:inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-red-600 hover:bg-red-700 text-white font-semibold transition">
+          <i class="fa-solid fa-phone-volume"></i>
+          Siaga 112 / Ambulance
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Header Utama: Dual Logo (Kemendes PDT & Kab. Karawang) + Navigasi -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200/80 shadow-sm">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6">
+      <div class="flex items-center justify-between h-[72px] sm:h-20 gap-3">
+
+        <!-- Identitas Brand Dual Logo + SIDURU -->
+        <button type="button" onclick="siduruApp.navigate('beranda')" class="flex items-center gap-2.5 sm:gap-3 text-left group min-w-0">
+          <!-- Dua Logo Resmi (Ganti file di js/data.js bila ingin pakai logo lokal di folder assets/logo/) -->
+          <div class="flex items-center gap-1.5 sm:gap-2 shrink-0 bg-slate-50 border border-slate-200/90 rounded-xl px-2 py-1.5 shadow-inner">
+            <!-- Logo 1: Kementerian Desa dan Pembangunan Daerah Tertinggal (2024) -->
+            <div class="w-8 h-8 sm:w-10 sm:h-10 flex items-center justify-center relative" title="Kementerian Desa dan Pembangunan Daerah Tertinggal RI">
+              <img id="logoKemendes"
+                   src="https://commons.wikimedia.org/wiki/Special:FilePath/Logo_Kementerian_Desa_dan_Pembangunan_Daerah_Tertinggal_Republik_Indonesia_(2024).svg?width=160"
+                   alt="Logo Kementerian Desa dan PDT RI"
+                   referrerpolicy="no-referrer"
+                   class="w-full h-full object-contain"
+                   onerror="this.style.display='none'; document.getElementById('logoKemendesFallback')?.classList.remove('hidden');" />
+              <div id="logoKemendesFallback" class="hidden w-full h-full flex items-center justify-center"></div>
+            </div>
+
+            <div class="w-px h-7 bg-slate-300"></div>
+
+            <!-- Logo 2: Pemerintah Kabupaten Karawang -->
+            <div class="w-8 h-8 sm:w-10 sm:h-10 flex items-center justify-center relative" title="Pemerintah Kabupaten Karawang">
+              <img id="logoKarawang"
+                   src="https://commons.wikimedia.org/wiki/Special:FilePath/LAMBANG_KABUPATEN_KARAWANG.svg?width=160"
+                   alt="Logo Kabupaten Karawang"
+                   referrerpolicy="no-referrer"
+                   class="w-full h-full object-contain"
+                   onerror="this.style.display='none'; document.getElementById('logoKarawangFallback')?.classList.remove('hidden');" />
+              <div id="logoKarawangFallback" class="hidden w-full h-full flex items-center justify-center"></div>
+            </div>
+          </div>
+
+          <!-- Teks Judul Platform SIDURU -->
+          <div class="min-w-0 leading-tight">
+            <div class="flex items-center gap-1.5">
+              <span class="text-lg sm:text-2xl font-black tracking-tight text-desa-900 group-hover:text-desa-700 transition">SIDURU</span>
+              <span class="hidden sm:inline-block text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-padi-100 text-padi-700 border border-padi-400/40">Resmi</span>
+            </div>
+            <p id="headerNamaDesa" class="text-[11px] sm:text-xs font-semibold text-slate-700 truncate">Pemerintah Desa Sukapura</p>
+            <p id="headerAkronim" class="hidden lg:block text-[10px] text-slate-500 truncate">Sistem Informasi Desa Unggul Rempug Uninga</p>
+          </div>
+        </button>
+
+        <!-- Menu Navigasi Desktop -->
+        <nav class="hidden xl:flex items-center gap-1" aria-label="Navigasi Utama">
+          <button data-nav="beranda" onclick="siduruApp.navigate('beranda')" class="nav-btn px-3 py-2 rounded-xl text-sm font-semibold transition">Beranda</button>
+          <button data-nav="struktur" onclick="siduruApp.navigate('struktur')" class="nav-btn px-3 py-2 rounded-xl text-sm font-semibold transition">Struktur</button>
+          <button data-nav="berita" onclick="siduruApp.navigate('berita')" class="nav-btn px-3 py-2 rounded-xl text-sm font-semibold transition">Berita</button>
+          <button data-nav="keuangan" onclick="siduruApp.navigate('keuangan')" class="nav-btn px-3 py-2 rounded-xl text-sm font-semibold transition">Keuangan</button>
+          <button data-nav="layanan" onclick="siduruApp.navigate('layanan')" class="nav-btn px-3 py-2 rounded-xl text-sm font-semibold transition">Alur Layanan</button>
+          <button data-nav="laporan" onclick="siduruApp.navigate('laporan')" class="nav-btn px-3 py-2 rounded-xl text-sm font-semibold transition">Laporan Warga</button>
+          <button data-nav="lapak" onclick="siduruApp.navigate('lapak')" class="nav-btn px-3 py-2 rounded-xl text-sm font-semibold transition">Lapak Warga</button>
+          <button data-nav="darurat" onclick="siduruApp.navigate('darurat')"
+                  class="ml-1.5 px-3.5 py-2 rounded-xl text-sm font-bold bg-red-600 hover:bg-red-700 text-white shadow-emergency transition inline-flex items-center gap-1.5">
+            <i class="fa-solid fa-kit-medical"></i>
+            <span>Pos Darurat</span>
+          </button>
+        </nav>
+
+        <!-- Tombol Menu Drawer Tablet/Mobile -->
+        <div class="flex xl:hidden items-center gap-2 shrink-0">
+          <button type="button" onclick="siduruApp.navigate('darurat')"
+                  class="sm:hidden inline-flex items-center justify-center w-10 h-10 rounded-xl bg-red-600 text-white shadow-md active:scale-95 transition"
+                  aria-label="Pos Darurat">
+            <i class="fa-solid fa-truck-medical"></i>
+          </button>
+          <button type="button" id="btnOpenDrawer" onclick="siduruApp.toggleDrawer(true)"
+                  class="inline-flex items-center gap-1.5 px-3 h-10 rounded-xl bg-desa-50 text-desa-900 border border-desa-200 hover:bg-desa-100 font-semibold text-sm active:scale-95 transition"
+                  aria-label="Buka Menu">
+            <i class="fa-solid fa-bars"></i>
+            <span class="hidden sm:inline">Menu</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bar Navigasi Horizontal Scrollable untuk Tablet (md - lg) -->
+    <div class="hidden md:flex xl:hidden border-t border-slate-100 bg-slate-50/70 px-4 py-1.5 overflow-x-auto no-scrollbar gap-1.5">
+      <button data-nav="beranda" onclick="siduruApp.navigate('beranda')" class="nav-btn shrink-0 px-3 py-1.5 rounded-lg text-xs font-semibold transition">Beranda</button>
+      <button data-nav="struktur" onclick="siduruApp.navigate('struktur')" class="nav-btn shrink-0 px-3 py-1.5 rounded-lg text-xs font-semibold transition">1. Struktur Desa</button>
+      <button data-nav="berita" onclick="siduruApp.navigate('berita')" class="nav-btn shrink-0 px-3 py-1.5 rounded-lg text-xs font-semibold transition">2. Berita</button>
+      <button data-nav="keuangan" onclick="siduruApp.navigate('keuangan')" class="nav-btn shrink-0 px-3 py-1.5 rounded-lg text-xs font-semibold transition">3. Keuangan APBDes</button>
+      <button data-nav="layanan" onclick="siduruApp.navigate('layanan')" class="nav-btn shrink-0 px-3 py-1.5 rounded-lg text-xs font-semibold transition">4. Alur Layanan</button>
+      <button data-nav="darurat" onclick="siduruApp.navigate('darurat')" class="nav-btn shrink-0 px-3 py-1.5 rounded-lg text-xs font-bold text-red-700 bg-red-50 border border-red-200 transition">5. Pos Darurat</button>
+      <button data-nav="laporan" onclick="siduruApp.navigate('laporan')" class="nav-btn shrink-0 px-3 py-1.5 rounded-lg text-xs font-semibold transition">6. Laporan Warga</button>
+      <button data-nav="lapak" onclick="siduruApp.navigate('lapak')" class="nav-btn shrink-0 px-3 py-1.5 rounded-lg text-xs font-semibold transition">7. Lapak UMKM</button>
+    </div>
+  </header>
+
+  <!-- Slide-over Mobile Drawer -->
+  <div id="mobileDrawer" class="fixed inset-0 z-50 hidden">
+    <div class="absolute inset-0 bg-slate-900/50 backdrop-blur-sm" onclick="siduruApp.toggleDrawer(false)"></div>
+    <aside class="absolute right-0 top-0 bottom-0 w-[84%] max-w-sm bg-white shadow-2xl flex flex-col justify-between p-5 overflow-y-auto">
+      <div>
+        <div class="flex items-center justify-between pb-4 border-b border-slate-100">
+          <div>
+            <p class="font-black text-xl text-desa-900">SIDURU</p>
+            <p class="text-xs text-slate-500">Menu Resmi Desa Sukapura</p>
+          </div>
+          <button onclick="siduruApp.toggleDrawer(false)" class="w-10 h-10 rounded-xl bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-700">
+            <i class="fa-solid fa-xmark text-lg"></i>
+          </button>
+        </div>
+
+        <div class="mt-4 space-y-1.5">
+          <button onclick="siduruApp.navigate('beranda'); siduruApp.toggleDrawer(false);" class="drawer-btn w-full flex items-center gap-3 px-3.5 py-3 rounded-xl text-left font-semibold text-sm hover:bg-desa-50 text-slate-800">
+            <span class="w-8 h-8 rounded-lg bg-desa-100 text-desa-700 flex items-center justify-center"><i class="fa-solid fa-house"></i></span>
+            Beranda Utama
+          </button>
+          <button onclick="siduruApp.navigate('struktur'); siduruApp.toggleDrawer(false);" class="drawer-btn w-full flex items-center gap-3 px-3.5 py-3 rounded-xl text-left font-semibold text-sm hover:bg-desa-50 text-slate-800">
+            <span class="w-8 h-8 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center"><i class="fa-solid fa-sitemap"></i></span>
+            1. Struktur Organisasi Desa
+          </button>
+          <button onclick="siduruApp.navigate('berita'); siduruApp.toggleDrawer(false);" class="drawer-btn w-full flex items-center gap-3 px-3.5 py-3 rounded-xl text-left font-semibold text-sm hover:bg-desa-50 text-slate-800">
+            <span class="w-8 h-8 rounded-lg bg-sky-100 text-sky-700 flex items-center justify-center"><i class="fa-solid fa-newspaper"></i></span>
+            2. Berita & Informasi Desa
+          </button>
+          <button onclick="siduruApp.navigate('keuangan'); siduruApp.toggleDrawer(false);" class="drawer-btn w-full flex items-center gap-3 px-3.5 py-3 rounded-xl text-left font-semibold text-sm hover:bg-desa-50 text-slate-800">
+            <span class="w-8 h-8 rounded-lg bg-amber-100 text-amber-700 flex items-center justify-center"><i class="fa-solid fa-chart-pie"></i></span>
+            3. Data Keuangan (APBDes)
+          </button>
+          <button onclick="siduruApp.navigate('layanan'); siduruApp.toggleDrawer(false);" class="drawer-btn w-full flex items-center gap-3 px-3.5 py-3 rounded-xl text-left font-semibold text-sm hover:bg-desa-50 text-slate-800">
+            <span class="w-8 h-8 rounded-lg bg-indigo-100 text-indigo-700 flex items-center justify-center"><i class="fa-solid fa-list-check"></i></span>
+            4. Alur Layanan Kepegawaian
+          </button>
+          <button onclick="siduruApp.navigate('darurat'); siduruApp.toggleDrawer(false);" class="drawer-btn w-full flex items-center gap-3 px-3.5 py-3 rounded-xl text-left font-bold text-sm bg-red-50 border border-red-200 text-red-700">
+            <span class="w-8 h-8 rounded-lg bg-red-600 text-white flex items-center justify-center"><i class="fa-solid fa-truck-medical"></i></span>
+            5. Pos Darurat (Ambulance & Damkar)
+          </button>
+          <button onclick="siduruApp.navigate('laporan'); siduruApp.toggleDrawer(false);" class="drawer-btn w-full flex items-center gap-3 px-3.5 py-3 rounded-xl text-left font-semibold text-sm hover:bg-desa-50 text-slate-800">
+            <span class="w-8 h-8 rounded-lg bg-orange-100 text-orange-700 flex items-center justify-center"><i class="fa-solid fa-bullhorn"></i></span>
+            6. Laporan Warga (Publik)
+          </button>
+          <button onclick="siduruApp.navigate('lapak'); siduruApp.toggleDrawer(false);" class="drawer-btn w-full flex items-center gap-3 px-3.5 py-3 rounded-xl text-left font-semibold text-sm hover:bg-desa-50 text-slate-800">
+            <span class="w-8 h-8 rounded-lg bg-teal-100 text-teal-700 flex items-center justify-center"><i class="fa-solid fa-store"></i></span>
+            7. Lapak Warga (UMKM & Jasa)
+          </button>
+        </div>
+      </div>
+
+      <div class="pt-4 mt-6 border-t border-slate-100 text-xs text-slate-500 space-y-2">
+        <a id="drawerMapsLink" href="https://maps.app.goo.gl/N9zggCvzTcp4SLCd9" target="_blank" rel="noopener noreferrer"
+           class="flex items-center justify-center gap-2 w-full py-2.5 px-3 rounded-xl bg-desa-900 text-white font-semibold hover:bg-desa-800 transition">
+          <i class="fa-solid fa-map-location-dot text-padi-400"></i>
+          Petunjuk Arah Kantor Desa
+        </a>
+        <a href="./admin.html"
+           class="flex items-center justify-center gap-2 w-full py-2 px-3 rounded-xl bg-slate-100 text-slate-700 font-semibold hover:bg-slate-200 transition">
+          <i class="fa-solid fa-user-shield text-desa-700"></i>
+          Panel Admin Desa
+        </a>
+        <p id="drawerWilayahText" class="text-center">Kec. Rawamerta, Kab. Karawang 41382</p>
+      </div>
+    </aside>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- KONTEN UTAMA (MULTI-VIEW SPA)                                         -->
+  <!-- ===================================================================== -->
+  <main class="max-w-7xl mx-auto px-3 sm:px-6 py-5 sm:py-8 min-h-[75vh]">
+
+    <!-- ------------------------------------------------------------------- -->
+    <!-- HALAMAN 0: BERANDA                                                  -->
+    <!-- ------------------------------------------------------------------- -->
+    <section id="page-beranda" class="page-section space-y-7 sm:space-y-9">
+
+      <!-- Hero Banner (Dilengkapi kelas cadangan bg-desa-900 agar teks putih tetap terbaca) -->
+      <div class="hero-pattern bg-desa-900 rounded-3xl overflow-hidden shadow-card relative text-white">
+        <!-- Ilustrasi SVG Dekoratif Sawah & Lumbung Padi Karawang -->
+        <svg class="absolute right-0 bottom-0 w-full md:w-2/3 h-auto opacity-20 pointer-events-none" viewBox="0 0 800 300" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <path d="M0 240 Q180 180 380 220 T800 175 L800 300 L0 300 Z" fill="#34d399"/>
+          <path d="M0 265 Q240 205 470 250 T800 225 L800 300 L0 300 Z" fill="#fbbf24"/>
+          <circle cx="670" cy="80" r="46" fill="#fbbf24" fill-opacity="0.6"/>
+          <path d="M510 240 L510 155 L560 120 L610 155 L610 240 Z" fill="#d1fae5"/>
+          <path d="M548 240 L548 190 L572 190 L572 240 Z" fill="#064e3b"/>
+        </svg>
+
+        <div class="relative z-10 p-6 sm:p-10 lg:p-12 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+          <div class="lg:col-span-8 space-y-4">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 backdrop-blur border border-white/20 text-xs font-semibold">
+              <span class="w-2 h-2 rounded-full bg-padi-400"></span>
+              <span id="heroBadgeWilayah">Portal Digital Resmi • Kec. Rawamerta, Kab. Karawang</span>
+            </div>
+
+            <h1 class="text-3xl sm:text-5xl font-black tracking-tight leading-[1.12]">
+              Selamat Datang di <span class="text-padi-400">SIDURU</span><br />
+              Desa Sukapura
+            </h1>
+
+            <p class="text-sm sm:text-base text-desa-100 max-w-2xl leading-relaxed">
+              Transparan dalam anggaran, cepat dalam pelayanan, responsif dalam darurat, serta terbuka bagi aspirasi dan kemajuan UMKM seluruh warga Desa Sukapura.
+            </p>
+
+            <!-- Akronim SIDURU -->
+            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2 pt-2">
+              <div class="bg-white/10 border border-white/15 rounded-xl px-2.5 py-2 backdrop-blur-sm">
+                <span class="text-padi-400 font-black text-base">S</span>
+                <p class="text-[11px] font-medium text-white leading-tight">Sistem</p>
+              </div>
+              <div class="bg-white/10 border border-white/15 rounded-xl px-2.5 py-2 backdrop-blur-sm">
+                <span class="text-padi-400 font-black text-base">I</span>
+                <p class="text-[11px] font-medium text-white leading-tight">Informasi</p>
+              </div>
+              <div class="bg-white/10 border border-white/15 rounded-xl px-2.5 py-2 backdrop-blur-sm">
+                <span class="text-padi-400 font-black text-base">D</span>
+                <p class="text-[11px] font-medium text-white leading-tight">Desa</p>
+              </div>
+              <div class="bg-white/10 border border-white/15 rounded-xl px-2.5 py-2 backdrop-blur-sm">
+                <span class="text-padi-400 font-black text-base">U</span>
+                <p class="text-[11px] font-medium text-white leading-tight">Unggul</p>
+              </div>
+              <div class="bg-white/10 border border-white/15 rounded-xl px-2.5 py-2 backdrop-blur-sm">
+                <span class="text-padi-400 font-black text-base">R</span>
+                <p class="text-[11px] font-medium text-white leading-tight">Rempug</p>
+              </div>
+              <div class="bg-white/10 border border-white/15 rounded-xl px-2.5 py-2 backdrop-blur-sm">
+                <span class="text-padi-400 font-black text-base">U</span>
+                <p class="text-[11px] font-medium text-white leading-tight">Uninga</p>
+              </div>
+            </div>
+
+            <!-- CTA Utama -->
+            <div class="flex flex-wrap gap-3 pt-3">
+              <button onclick="siduruApp.navigate('laporan')"
+                      class="px-5 py-3 rounded-2xl bg-padi-500 hover:bg-padi-400 text-desa-950 font-extrabold text-sm shadow-lg transition inline-flex items-center gap-2 active:scale-95">
+                <i class="fa-solid fa-bullhorn"></i>
+                Kirim Laporan Warga
+              </button>
+              <button onclick="siduruApp.navigate('darurat')"
+                      class="px-5 py-3 rounded-2xl bg-red-600 hover:bg-red-500 text-white font-bold text-sm shadow-emergency transition inline-flex items-center gap-2 active:scale-95">
+                <i class="fa-solid fa-truck-medical"></i>
+                Pos Darurat & Ambulance
+              </button>
+              <a id="heroMapsBtn" href="https://maps.app.goo.gl/N9zggCvzTcp4SLCd9" target="_blank" rel="noopener noreferrer"
+                 class="px-4 py-3 rounded-2xl bg-white/15 hover:bg-white/25 border border-white/25 text-white font-semibold text-sm transition inline-flex items-center gap-2">
+                <i class="fa-solid fa-map-location-dot"></i>
+                Lokasi Kantor Desa
+              </a>
+            </div>
+          </div>
+
+          <!-- Kartu Statistik Ringkas Live di Hero (Diisi otomatis dari js/data.js) -->
+          <div class="lg:col-span-4">
+            <div class="bg-white/10 backdrop-blur-md border border-white/20 rounded-2xl p-5 space-y-4">
+              <div class="flex items-center justify-between">
+                <h2 class="text-sm font-bold text-white flex items-center gap-2">
+                  <i class="fa-solid fa-chart-line text-padi-400"></i>
+                  Sekilas Desa Sukapura
+                </h2>
+                <span id="heroBadgeTahun" class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-400/20 text-emerald-100 border border-emerald-300/30 font-semibold">TH 2026</span>
+              </div>
+              <div class="grid grid-cols-2 gap-3">
+                <div class="bg-desa-950/50 rounded-xl p-3 border border-white/10">
+                  <p class="text-[11px] text-desa-200">Jumlah Penduduk</p>
+                  <p id="statPenduduk" class="text-xl font-black text-white mt-0.5">4.628</p>
+                  <p id="statKK" class="text-[10px] text-emerald-300">±1.410 KK</p>
+                </div>
+                <div class="bg-desa-950/50 rounded-xl p-3 border border-white/10">
+                  <p class="text-[11px] text-desa-200">Wilayah Administrasi</p>
+                  <p id="statWilayah" class="text-xl font-black text-white mt-0.5">3 Dusun</p>
+                  <p id="statRwRt" class="text-[10px] text-emerald-300">6 RW • 18 RT</p>
+                </div>
+                <div class="bg-desa-950/50 rounded-xl p-3 border border-white/10">
+                  <p class="text-[11px] text-desa-200">Laporan Warga</p>
+                  <p id="statTotalLaporan" class="text-xl font-black text-padi-400 mt-0.5">0</p>
+                  <p class="text-[10px] text-desa-200">Terhubung Publik</p>
+                </div>
+                <div class="bg-desa-950/50 rounded-xl p-3 border border-white/10">
+                  <p class="text-[11px] text-desa-200">Lapak UMKM & Jasa</p>
+                  <p id="statTotalLapak" class="text-xl font-black text-emerald-300 mt-0.5">0</p>
+                  <p class="text-[10px] text-desa-200">Siap Dihubungi</p>
+                </div>
+              </div>
+              <div class="pt-1 border-t border-white/10 flex items-center justify-between text-xs text-desa-100">
+                <span id="heroLabelApbdes">Realisasi APBDes 2026</span>
+                <span id="heroPersenApbdes" class="font-bold text-padi-400">0%</span>
+              </div>
+              <div class="w-full h-2 bg-white/15 rounded-full overflow-hidden">
+                <div id="heroBarApbdes" class="h-full bg-gradient-to-r from-emerald-400 to-padi-400 rounded-full transition-all duration-500" style="width: 0%"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 7 Menu Utama Pintasan Cepat -->
+      <div>
+        <div class="flex items-end justify-between mb-4">
+          <div>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">Layanan Terpadu SIDURU</h2>
+            <p class="text-sm text-slate-500 mt-0.5">Pilih menu layanan informasi, aspirasi, darurat, dan ekonomi Desa Sukapura</p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <!-- Menu 1 -->
+          <button onclick="siduruApp.navigate('struktur')" class="card-hover text-left bg-white p-5 rounded-2xl border border-slate-200/80 shadow-soft flex flex-col gap-3">
+            <div class="w-12 h-12 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-xl">
+              <i class="fa-solid fa-sitemap"></i>
+            </div>
+            <div>
+              <span class="text-[10px] font-bold uppercase tracking-wider text-emerald-700">Menu 01</span>
+              <h3 class="font-bold text-slate-900 text-base">Struktur Organisasi</h3>
+              <p class="text-xs text-slate-500 mt-1">Foto, jabatan & kontak WA perangkat desa hingga kader posyandu.</p>
+            </div>
+          </button>
+
+          <!-- Menu 2 -->
+          <button onclick="siduruApp.navigate('berita')" class="card-hover text-left bg-white p-5 rounded-2xl border border-slate-200/80 shadow-soft flex flex-col gap-3">
+            <div class="w-12 h-12 rounded-2xl bg-sky-100 text-sky-700 flex items-center justify-center text-xl">
+              <i class="fa-solid fa-newspaper"></i>
+            </div>
+            <div>
+              <span class="text-[10px] font-bold uppercase tracking-wider text-sky-700">Menu 02</span>
+              <h3 class="font-bold text-slate-900 text-base">Berita & Informasi</h3>
+              <p class="text-xs text-slate-500 mt-1">Kabar kegiatan desa, pengumuman resmi, pembangunan & posyandu.</p>
+            </div>
+          </button>
+
+          <!-- Menu 3 -->
+          <button onclick="siduruApp.navigate('keuangan')" class="card-hover text-left bg-white p-5 rounded-2xl border border-slate-200/80 shadow-soft flex flex-col gap-3">
+            <div class="w-12 h-12 rounded-2xl bg-amber-100 text-amber-700 flex items-center justify-center text-xl">
+              <i class="fa-solid fa-chart-pie"></i>
+            </div>
+            <div>
+              <span class="text-[10px] font-bold uppercase tracking-wider text-amber-700">Menu 03</span>
+              <h3 class="font-bold text-slate-900 text-base">Data Keuangan (APBDes)</h3>
+              <p class="text-xs text-slate-500 mt-1">Transparansi pendapatan, belanja & realisasi terperinci dengan grafik.</p>
+            </div>
+          </button>
+
+          <!-- Menu 4 -->
+          <button onclick="siduruApp.navigate('layanan')" class="card-hover text-left bg-white p-5 rounded-2xl border border-slate-200/80 shadow-soft flex flex-col gap-3">
+            <div class="w-12 h-12 rounded-2xl bg-indigo-100 text-indigo-700 flex items-center justify-center text-xl">
+              <i class="fa-solid fa-list-check"></i>
+            </div>
+            <div>
+              <span class="text-[10px] font-bold uppercase tracking-wider text-indigo-700">Menu 04</span>
+              <h3 class="font-bold text-slate-900 text-base">Alur Keperluan Warga</h3>
+              <p class="text-xs text-slate-500 mt-1">Panduan & ceklis syarat buat KK baru, KTP, BPJS, SKU, SKTM, dll.</p>
+            </div>
+          </button>
+
+          <!-- Menu 5 -->
+          <button onclick="siduruApp.navigate('darurat')" class="card-hover text-left bg-gradient-to-br from-red-600 to-rose-700 text-white p-5 rounded-2xl shadow-emergency flex flex-col gap-3">
+            <div class="w-12 h-12 rounded-2xl bg-white/20 text-white flex items-center justify-center text-xl pulse-emergency">
+              <i class="fa-solid fa-truck-medical"></i>
+            </div>
+            <div>
+              <span class="text-[10px] font-bold uppercase tracking-wider text-red-100">Menu 05 • Siaga 24 Jam</span>
+              <h3 class="font-bold text-white text-base">Pos Darurat</h3>
+              <p class="text-xs text-red-100 mt-1">Ambulance Desa, Damkar Karawang, Polsek Rawamerta langsung WA/Call.</p>
+            </div>
+          </button>
+
+          <!-- Menu 6 -->
+          <button onclick="siduruApp.navigate('laporan')" class="card-hover text-left bg-white p-5 rounded-2xl border border-slate-200/80 shadow-soft flex flex-col gap-3">
+            <div class="w-12 h-12 rounded-2xl bg-orange-100 text-orange-700 flex items-center justify-center text-xl">
+              <i class="fa-solid fa-bullhorn"></i>
+            </div>
+            <div>
+              <span class="text-[10px] font-bold uppercase tracking-wider text-orange-700">Menu 06 • Online Real-Time</span>
+              <h3 class="font-bold text-slate-900 text-base">Laporan Warga</h3>
+              <p class="text-xs text-slate-500 mt-1">Upload keluhan PJU, irigasi, jalan rusak—tampil untuk semua warga & desa.</p>
+            </div>
+          </button>
+
+          <!-- Menu 7 -->
+          <button onclick="siduruApp.navigate('lapak')" class="card-hover text-left bg-white p-5 rounded-2xl border border-slate-200/80 shadow-soft flex flex-col gap-3 sm:col-span-2">
+            <div class="flex items-start justify-between gap-4">
+              <div class="w-12 h-12 rounded-2xl bg-teal-100 text-teal-700 flex items-center justify-center text-xl shrink-0">
+                <i class="fa-solid fa-store"></i>
+              </div>
+              <span class="px-2.5 py-1 rounded-full bg-desa-50 text-desa-700 text-[11px] font-bold border border-desa-200">Terintegrasi WhatsApp</span>
+            </div>
+            <div>
+              <span class="text-[10px] font-bold uppercase tracking-wider text-teal-700">Menu 07 • Ekonomi Kerakyatan</span>
+              <h3 class="font-bold text-slate-900 text-base">Lapak Warga — UMKM & Jasa Desa Sukapura</h3>
+              <p class="text-xs text-slate-500 mt-1">Wadah promosi jualan kuliner, hasil pertanian, bengkel, dan jasa warga lokal langsung terhubung ke WhatsApp pemilik usaha secara rapi dan online.</p>
+            </div>
+          </button>
+        </div>
+      </div>
+
+      <!-- Highlight Live: Laporan Warga Terbaru & Berita Utama -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div class="lg:col-span-7 bg-white rounded-3xl p-5 sm:p-6 border border-slate-200/80 shadow-soft">
+          <div class="flex items-center justify-between mb-4">
+            <h2 class="text-lg font-extrabold text-slate-900 flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-ping"></span>
+              Berita & Informasi Terkini
+            </h2>
+            <button onclick="siduruApp.navigate('berita')" class="text-xs font-bold text-desa-700 hover:text-desa-900">Lihat Semua <i class="fa-solid fa-arrow-right ml-1"></i></button>
+          </div>
+          <div id="homeBeritaPreview" class="space-y-3"></div>
+        </div>
+
+        <div class="lg:col-span-5 bg-white rounded-3xl p-5 sm:p-6 border border-slate-200/80 shadow-soft flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-4">
+              <h2 class="text-lg font-extrabold text-slate-900 flex items-center gap-2">
+                <i class="fa-solid fa-bullhorn text-orange-600"></i>
+                Laporan Warga Terbaru
+              </h2>
+              <button onclick="siduruApp.navigate('laporan')" class="text-xs font-bold text-desa-700 hover:text-desa-900">Semua <i class="fa-solid fa-arrow-right ml-1"></i></button>
+            </div>
+            <div id="homeLaporanPreview" class="space-y-3"></div>
+          </div>
+
+          <button onclick="siduruApp.navigate('laporan'); siduruApp.openModal('modalLaporan');"
+                  class="mt-5 w-full py-3 rounded-2xl bg-desa-800 hover:bg-desa-900 text-white font-bold text-sm transition flex items-center justify-center gap-2">
+            <i class="fa-solid fa-camera"></i>
+            Laporkan Masalah di Lingkungan Anda
+          </button>
+        </div>
+      </div>
+
+      <!-- Kartu Lokasi Kantor Desa & Peta -->
+      <div class="bg-white rounded-3xl border border-slate-200/80 shadow-soft overflow-hidden grid grid-cols-1 lg:grid-cols-12">
+        <div class="lg:col-span-6 p-6 sm:p-8 flex flex-col justify-center space-y-4">
+          <span class="inline-flex w-fit items-center gap-1.5 px-3 py-1 rounded-full bg-desa-50 text-desa-800 border border-desa-200 text-xs font-bold">
+            <i class="fa-solid fa-building-columns"></i> Kantor Pemerintahan Desa
+          </span>
+          <h2 class="text-2xl font-extrabold text-slate-900">Kunjungi Kantor Desa Sukapura</h2>
+          <p class="text-sm text-slate-600 leading-relaxed">
+            Melayani administrasi kependudukan, konsultasi pembangunan, pengajuan surat keterangan, hingga koordinasi pos siaga warga Desa Sukapura.
+          </p>
+          <div class="space-y-2.5 text-sm text-slate-700">
+            <div class="flex items-start gap-3">
+              <i class="fa-solid fa-location-dot text-desa-700 mt-1 w-4 text-center"></i>
+              <span><strong>Alamat:</strong> <span id="kantorAlamatText">Desa Sukapura, Kecamatan Rawamerta, Kabupaten Karawang, Jawa Barat 41382</span></span>
+            </div>
+            <div class="flex items-start gap-3">
+              <i class="fa-solid fa-clock text-desa-700 mt-1 w-4 text-center"></i>
+              <span><strong>Jam Layanan:</strong> <span id="kantorJamText">Senin – Jumat, 08.00 – 15.00 WIB (Pos Ambulance Siaga 24 Jam)</span></span>
+            </div>
+            <div class="flex items-start gap-3">
+              <i class="fa-solid fa-envelope text-desa-700 mt-1 w-4 text-center"></i>
+              <span><strong>Email Resmi:</strong> <span id="kantorEmailText">pemdes.sukapura@rawamerta.karawangkab.go.id</span></span>
+            </div>
+          </div>
+          <div class="flex flex-wrap gap-3 pt-2">
+            <a id="kantorMapsBtn" href="https://maps.app.goo.gl/N9zggCvzTcp4SLCd9" target="_blank" rel="noopener noreferrer"
+               class="px-5 py-3 rounded-2xl bg-desa-700 hover:bg-desa-800 text-white font-bold text-sm transition inline-flex items-center gap-2 shadow-md">
+              <i class="fa-solid fa-diamond-turn-right"></i>
+              Buka di Google Maps
+            </a>
+            <button id="btnSalinAlamat" type="button"
+                    class="px-4 py-3 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold text-sm transition inline-flex items-center gap-2">
+              <i class="fa-regular fa-copy"></i>
+              Salin Alamat
+            </button>
+          </div>
+        </div>
+        <div class="lg:col-span-6 relative min-h-[260px] bg-desa-900 flex items-center justify-center overflow-hidden p-6">
+          <svg class="absolute inset-0 w-full h-full opacity-35" viewBox="0 0 600 350" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">
+            <rect width="600" height="350" fill="#064e3b"/>
+            <path d="M0 70 L600 120 M0 210 L600 175 M140 0 L190 350 M380 0 L320 350" stroke="#34d399" stroke-width="6" stroke-opacity="0.45"/>
+            <path d="M0 140 Q180 120 300 175 T600 220" stroke="#fbbf24" stroke-width="3" stroke-dasharray="10 8" fill="none"/>
+            <rect x="40" y="25" width="90" height="35" rx="6" fill="#047857"/>
+            <rect x="210" y="65" width="120" height="65" rx="8" fill="#065f46"/>
+            <rect x="415" y="195" width="145" height="90" rx="8" fill="#047857"/>
+            <rect x="30" y="230" width="130" height="80" rx="8" fill="#065f46"/>
+            <circle cx="300" cy="175" r="46" fill="#fbbf24" fill-opacity="0.22"/>
+            <circle cx="300" cy="175" r="24" fill="#fbbf24" fill-opacity="0.42"/>
+          </svg>
+          <div class="relative z-10 text-center text-white max-w-sm bg-desa-950/75 backdrop-blur-md p-6 rounded-3xl border border-white/15 shadow-2xl">
+            <div class="w-14 h-14 mx-auto rounded-2xl bg-padi-500 text-desa-950 flex items-center justify-center text-2xl shadow-lg mb-3">
+              <i class="fa-solid fa-location-dot"></i>
+            </div>
+            <p id="petaCardTitle" class="font-extrabold text-lg">Kantor Desa Sukapura</p>
+            <p id="petaCardSub" class="text-xs text-desa-200 mt-1">Rawamerta, Kabupaten Karawang 41382</p>
+            <a id="petaCardLink" href="https://maps.app.goo.gl/N9zggCvzTcp4SLCd9" target="_blank" rel="noopener noreferrer"
+               class="mt-4 inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white text-desa-950 font-bold text-xs hover:bg-padi-100 transition">
+              <span>Lihat Titik Peta</span>
+              <i class="fa-solid fa-arrow-up-right-from-square"></i>
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ------------------------------------------------------------------- -->
+    <!-- HALAMAN 1: STRUKTUR ORGANISASI DESA                                 -->
+    <!-- ------------------------------------------------------------------- -->
+    <section id="page-struktur" class="page-section hidden space-y-6">
+      <div class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200/80 shadow-soft flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 text-xs font-bold mb-2">
+            <i class="fa-solid fa-sitemap"></i> Menu 01 • Direktori Pemerintahan
+          </span>
+          <h1 class="text-2xl sm:text-3xl font-black text-slate-900">Struktur Organisasi Desa Sukapura</h1>
+          <p class="text-sm text-slate-600 mt-1">Daftar pejabat desa, BPD, Kepala Dusun, RT/RW, hingga Kader Posyandu beserta kontak WhatsApp langsung.</p>
+        </div>
+        <div class="relative w-full md:w-72 shrink-0">
+          <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
+          <input id="searchStruktur" type="search" placeholder="Cari nama, jabatan, RT/RW..."
+                 class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-desa-500 text-sm" />
+        </div>
+      </div>
+
+      <!-- Filter Kategori Struktur -->
+      <div class="flex flex-wrap gap-2" id="filterStruktur"></div>
+
+      <!-- Bagan Pimpinan Inti Desa -->
+      <div id="orgHierarchyBox" class="bg-white rounded-3xl p-6 border border-slate-200/80 shadow-soft overflow-x-auto"></div>
+
+      <!-- Grid Kartu Pegawai & Kader -->
+      <div id="gridStruktur" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4"></div>
+    </section>
+
+    <!-- ------------------------------------------------------------------- -->
+    <!-- HALAMAN 2: BERITA & INFORMASI DESA                                  -->
+    <!-- ------------------------------------------------------------------- -->
+    <section id="page-berita" class="page-section hidden space-y-6">
+      <div class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200/80 shadow-soft flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-sky-50 text-sky-700 text-xs font-bold mb-2">
+            <i class="fa-solid fa-newspaper"></i> Menu 02 • Kabar Desa
+          </span>
+          <h1 class="text-2xl sm:text-3xl font-black text-slate-900">Berita & Pengumuman Resmi</h1>
+          <p class="text-sm text-slate-600 mt-1">Informasi resmi, jadwal kegiatan desa, dan pengumuman penting dari Pemerintah Desa Sukapura.</p>
+        </div>
+        <a href="./admin.html"
+           class="shrink-0 px-5 py-3 rounded-2xl bg-slate-100 hover:bg-desa-50 text-desa-900 border border-slate-200 font-bold text-xs sm:text-sm transition inline-flex items-center justify-center gap-2">
+          <i class="fa-solid fa-user-shield text-desa-700"></i>
+          Kelola di Panel Admin
+        </a>
+      </div>
+
+      <div class="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between">
+        <div class="flex flex-wrap gap-2" id="filterBerita"></div>
+        <div class="relative w-full sm:w-64">
+          <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
+          <input id="searchBerita" type="search" placeholder="Cari berita..."
+                 class="w-full pl-10 pr-4 py-2 rounded-xl border border-slate-200 bg-white focus:outline-none focus:ring-2 focus:ring-desa-500 text-sm" />
+        </div>
+      </div>
+
+      <div id="gridBerita" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+    </section>
+
+    <!-- ------------------------------------------------------------------- -->
+    <!-- HALAMAN 3: DATA KEUANGAN DESA (APBDes)                              -->
+    <!-- ------------------------------------------------------------------- -->
+    <section id="page-keuangan" class="page-section hidden space-y-6">
+      <div class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200/80 shadow-soft flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-50 text-amber-700 text-xs font-bold mb-2">
+            <i class="fa-solid fa-chart-pie"></i> Menu 03 • Transparansi Anggaran
+          </span>
+          <h1 class="text-2xl sm:text-3xl font-black text-slate-900">Data Keuangan Desa (APBDes)</h1>
+          <p class="text-sm text-slate-600 mt-1">Rincian pendapatan, belanja, dan capaian realisasi anggaran Desa Sukapura secara terbuka dan akuntabel.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2 shrink-0">
+          <select id="selectTahunKeuangan" onchange="siduruApp.renderKeuangan()"
+                  class="px-4 py-2.5 rounded-xl border border-slate-200 bg-slate-50 font-bold text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-desa-500">
+            <option value="2026">Tahun Anggaran 2026</option>
+            <option value="2025">Tahun Anggaran 2025</option>
+          </select>
+          <button type="button" onclick="siduruApp.exportKeuanganCSV()"
+                  class="px-4 py-2.5 rounded-xl bg-desa-50 hover:bg-desa-100 text-desa-900 border border-desa-200 font-bold text-xs sm:text-sm inline-flex items-center gap-2 transition">
+            <i class="fa-solid fa-file-csv"></i>
+            Unduh CSV
+          </button>
+        </div>
+      </div>
+
+      <!-- KPI Cards Keuangan -->
+      <div id="kpiKeuangan" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
+
+      <!-- Visualisasi D3.js -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <div class="lg:col-span-5 bg-white rounded-3xl p-5 sm:p-6 border border-slate-200/80 shadow-soft flex flex-col">
+          <h2 class="font-extrabold text-base text-slate-900 mb-1">Komposisi Belanja Desa</h2>
+          <p class="text-xs text-slate-500 mb-4">Proporsi anggaran per bidang (arahkan kursor / ketuk bagian grafik)</p>
+          <div id="chartDonutBelanja" class="flex-1 flex items-center justify-center min-h-[250px]"></div>
+          <div id="legendDonutBelanja" class="grid grid-cols-1 gap-1.5 mt-4 text-xs"></div>
+        </div>
+
+        <div class="lg:col-span-7 bg-white rounded-3xl p-5 sm:p-6 border border-slate-200/80 shadow-soft flex flex-col">
+          <h2 class="font-extrabold text-base text-slate-900 mb-1">Perbandingan Pagu vs Realisasi Pendapatan</h2>
+          <p class="text-xs text-slate-500 mb-4">Realisasi sumber pendapatan desa (dalam Rupiah)</p>
+          <div id="chartBarPendapatan" class="flex-1 min-h-[270px] w-full overflow-x-auto"></div>
+        </div>
+      </div>
+
+      <!-- Tabel Rincian Terperinci APBDes -->
+      <div class="bg-white rounded-3xl border border-slate-200/80 shadow-soft overflow-hidden">
+        <div class="p-5 sm:p-6 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 class="font-extrabold text-lg text-slate-900">Rincian Terperinci APBDes</h2>
+            <p class="text-xs text-slate-500">Daftar kode rekening, uraian kegiatan, pagu, realisasi, dan persentase serapan</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <select id="filterTipeKeuangan" onchange="siduruApp.renderTabelKeuangan()"
+                    class="px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs font-semibold text-slate-700">
+              <option value="Semua">Semua Jenis</option>
+              <option value="Pendapatan">Pendapatan</option>
+              <option value="Belanja">Belanja</option>
+            </select>
+            <input id="searchKeuangan" oninput="siduruApp.renderTabelKeuangan()" type="search" placeholder="Cari uraian..."
+                   class="px-3.5 py-2 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white text-xs focus:outline-none focus:ring-2 focus:ring-desa-500" />
+          </div>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse min-w-[700px]">
+            <thead>
+              <tr class="bg-slate-50 text-slate-600 text-[11px] uppercase tracking-wider border-b border-slate-200">
+                <th class="py-3 px-4 font-bold">Kode Rek</th>
+                <th class="py-3 px-4 font-bold">Jenis / Bidang</th>
+                <th class="py-3 px-4 font-bold">Uraian Kegiatan / Sumber</th>
+                <th class="py-3 px-4 font-bold text-right">Anggaran (Pagu)</th>
+                <th class="py-3 px-4 font-bold text-right">Realisasi</th>
+                <th class="py-3 px-4 font-bold text-center w-32">Capaian</th>
+              </tr>
+            </thead>
+            <tbody id="tbodyKeuangan" class="divide-y divide-slate-100 text-sm"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ------------------------------------------------------------------- -->
+    <!-- HALAMAN 4: ALUR KEPERLUAN & KEPEGAWAIAN                             -->
+    <!-- ------------------------------------------------------------------- -->
+    <section id="page-layanan" class="page-section hidden space-y-6">
+      <div class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200/80 shadow-soft">
+        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700 text-xs font-bold mb-2">
+          <i class="fa-solid fa-list-check"></i> Menu 04 • Panduan Administrasi
+        </span>
+        <h1 class="text-2xl sm:text-3xl font-black text-slate-900">Alur Keperluan Warga & Kepegawaian</h1>
+        <p class="text-sm text-slate-600 mt-1">Pilih jenis layanan untuk melihat tahapan pengurusan, estimasi waktu, biaya, serta ceklis berkas yang perlu dibawa dari rumah.</p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <div class="lg:col-span-4 space-y-2.5" id="listLayananMenu"></div>
+        <div class="lg:col-span-8 bg-white rounded-3xl p-6 sm:p-8 border border-slate-200/80 shadow-soft" id="detailLayananBox"></div>
+      </div>
+    </section>
+
+    <!-- ------------------------------------------------------------------- -->
+    <!-- HALAMAN 5: POS DARURAT (AMBULANCE, DAMKAR, POLSEK)                  -->
+    <!-- ------------------------------------------------------------------- -->
+    <section id="page-darurat" class="page-section hidden space-y-6">
+      <div class="bg-gradient-to-br from-red-700 via-red-600 to-rose-700 text-white rounded-3xl p-6 sm:p-8 shadow-emergency relative overflow-hidden">
+        <div class="relative z-10 max-w-3xl space-y-3">
+          <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/20 text-xs font-bold">
+            <span class="w-2.5 h-2.5 rounded-full bg-white animate-ping"></span>
+            Menu 05 • Layanan Siaga 24 Jam
+          </span>
+          <h1 class="text-2xl sm:text-4xl font-black">Pos Darurat Desa Sukapura</h1>
+          <p class="text-sm sm:text-base text-red-100 leading-relaxed">
+            Gunakan menu ini untuk keadaan darurat medis (Ambulance Desa), kebakaran (Damkar Karawang), maupun gangguan keamanan (Polsek Rawamerta). Hubungi tombol panggil langsung atau kirim formulir penjemputan.
+          </p>
+        </div>
+      </div>
+
+      <!-- Grid Kontak Darurat Langsung -->
+      <div id="gridPosDarurat" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+
+      <!-- Form Permintaan Darurat & Riwayat Log -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div class="lg:col-span-6 bg-white rounded-3xl p-6 sm:p-7 border border-red-200 shadow-soft">
+          <h2 class="text-lg font-extrabold text-slate-900 flex items-center gap-2 mb-1">
+            <i class="fa-solid fa-paper-plane text-red-600"></i>
+            Formulir Permintaan Ambulance / Bantuan
+          </h2>
+          <p class="text-xs text-slate-500 mb-5">Data dicatat pada Pos Siaga online dan dapat langsung diteruskan ke WhatsApp petugas.</p>
+
+          <form id="formDarurat" class="space-y-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Nama Pemohon *</label>
+                <input name="nama" required placeholder="Contoh: Bpk. Wahyu"
+                       class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:ring-2 focus:ring-red-500 focus:outline-none text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">No. HP / WhatsApp *</label>
+                <input name="kontak" required type="tel" placeholder="0812xxxxxxxx"
+                       class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:ring-2 focus:ring-red-500 focus:outline-none text-sm" />
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Jenis Keadaan Darurat *</label>
+              <select name="jenis" required
+                      class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:ring-2 focus:ring-red-500 focus:outline-none text-sm font-medium">
+                <option value="Ambulance Desa (Medis / Rujukan RS)">Ambulance Desa (Medis / Rujukan RS)</option>
+                <option value="Ambulance Jenazah / Kedukaan">Ambulance Jenazah / Kedukaan</option>
+                <option value="Kebakaran (Koordinasi Damkar)">Kebakaran (Koordinasi Damkar)</option>
+                <option value="Kecelakaan Lalu Lintas">Kecelakaan Lalu Lintas</option>
+                <option value="Keamanan / Bencana Alam">Keamanan / Bencana Alam</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Alamat / Titik Penjemputan *</label>
+              <input name="lokasi" required placeholder="Contoh: Dusun Sukamaju RT 02 / RW 01 depan Masjid"
+                     class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:ring-2 focus:ring-red-500 focus:outline-none text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Keterangan Singkat Kondisi *</label>
+              <textarea name="keterangan" required rows="3" placeholder="Jelaskan kondisi pasien / kejadian secara singkat dan jelas..."
+                        class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:ring-2 focus:ring-red-500 focus:outline-none text-sm"></textarea>
+            </div>
+            <button type="submit"
+                    class="w-full py-3.5 rounded-2xl bg-red-600 hover:bg-red-700 text-white font-extrabold text-sm shadow-emergency transition flex items-center justify-center gap-2 active:scale-[0.99]">
+              <i class="fa-solid fa-bell"></i>
+              Kirim Permintaan & Hubungi Petugas
+            </button>
+          </form>
+        </div>
+
+        <div class="lg:col-span-6 bg-white rounded-3xl p-6 sm:p-7 border border-slate-200/80 shadow-soft flex flex-col">
+          <div class="flex items-center justify-between mb-4">
+            <div>
+              <h2 class="text-lg font-extrabold text-slate-900">Log Permintaan Pos Siaga</h2>
+              <p class="text-xs text-slate-500">Daftar permintaan bantuan darurat yang tercatat</p>
+            </div>
+            <span class="px-2.5 py-1 rounded-full bg-red-50 text-red-700 text-[11px] font-bold">Real-Time</span>
+          </div>
+          <div id="listLogDarurat" class="space-y-3 overflow-y-auto max-h-[430px] pr-1"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ------------------------------------------------------------------- -->
+    <!-- HALAMAN 6: LAPORAN WARGA (PUBLIK & REAL-TIME)                       -->
+    <!-- ------------------------------------------------------------------- -->
+    <section id="page-laporan" class="page-section hidden space-y-6">
+      <div class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200/80 shadow-soft flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-orange-50 text-orange-700 text-xs font-bold mb-2">
+            <i class="fa-solid fa-bullhorn"></i> Menu 06 • Aspirasi Publik
+          </span>
+          <h1 class="text-2xl sm:text-3xl font-black text-slate-900">Laporan & Pengaduan Warga</h1>
+          <p class="text-sm text-slate-600 mt-1">Semua laporan (seperti lampu PJU mati, jalan rusak, pengerukan saluran irigasi) langsung tampil terbuka agar bisa dilihat warga dan ditindaklanjuti Pemdes Sukapura.</p>
+        </div>
+        <button type="button" onclick="siduruApp.openModal('modalLaporan')"
+                class="shrink-0 px-5 py-3 rounded-2xl bg-orange-600 hover:bg-orange-700 text-white font-bold text-sm shadow-md transition inline-flex items-center justify-center gap-2 active:scale-95">
+          <i class="fa-solid fa-camera"></i>
+          Buat Laporan Baru
+        </button>
+      </div>
+
+      <!-- Filter Kategori & Status Laporan -->
+      <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-soft flex flex-col md:flex-row gap-3 items-stretch md:items-center justify-between">
+        <div class="flex flex-wrap gap-2" id="filterLaporanKategori"></div>
+        <select id="filterLaporanStatus" onchange="siduruApp.renderLaporan()"
+                class="px-3.5 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs font-bold text-slate-700">
+          <option value="Semua">Semua Status</option>
+          <option value="Menunggu Verifikasi">Menunggu Verifikasi</option>
+          <option value="Sedang Diproses">Sedang Diproses</option>
+          <option value="Selesai Ditangani">Selesai Ditangani</option>
+        </select>
+      </div>
+
+      <div id="gridLaporan" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+    </section>
+
+    <!-- ------------------------------------------------------------------- -->
+    <!-- HALAMAN 7: LAPAK WARGA (UMKM & JASA)                                -->
+    <!-- ------------------------------------------------------------------- -->
+    <section id="page-lapak" class="page-section hidden space-y-6">
+      <div class="bg-gradient-to-br from-teal-800 via-desa-800 to-desa-900 text-white rounded-3xl p-6 sm:p-8 shadow-card flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div class="max-w-2xl">
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/15 border border-white/20 text-xs font-bold mb-2">
+            <i class="fa-solid fa-store text-padi-400"></i> Menu 07 • Ekonomi Warga Desa
+          </span>
+          <h1 class="text-2xl sm:text-3xl font-black">Lapak Warga — UMKM & Jasa Sukapura</h1>
+          <p class="text-sm text-desa-100 mt-1">Promosikan makanan, produk pertanian, kerajinan, bengkel, atau jasa Anda secara gratis. Pembeli dapat langsung menghubungi WhatsApp Anda!</p>
+        </div>
+        <button type="button" onclick="siduruApp.openModal('modalLapak')"
+                class="shrink-0 px-5 py-3 rounded-2xl bg-padi-500 hover:bg-padi-400 text-desa-950 font-extrabold text-sm shadow-lg transition inline-flex items-center justify-center gap-2 active:scale-95">
+          <i class="fa-solid fa-plus-circle"></i>
+          Pasang Usaha / Jasa
+        </button>
+      </div>
+
+      <div class="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between">
+        <div class="flex flex-wrap gap-2" id="filterLapak"></div>
+        <div class="relative w-full sm:w-64">
+          <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
+          <input id="searchLapak" type="search" placeholder="Cari produk, jasa, nama..."
+                 class="w-full pl-10 pr-4 py-2 rounded-xl border border-slate-200 bg-white focus:outline-none focus:ring-2 focus:ring-desa-500 text-sm" />
+        </div>
+      </div>
+
+      <div id="gridLapak" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5"></div>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-desa-950 text-desa-100 mt-12 pb-24 md:pb-8 pt-10 border-t border-desa-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 grid grid-cols-1 md:grid-cols-12 gap-8">
+      <div class="md:col-span-5 space-y-3">
+        <div class="flex items-center gap-2.5">
+          <span class="text-2xl font-black text-white">SIDURU</span>
+          <span id="footerNamaDesa" class="text-xs px-2 py-0.5 rounded bg-padi-500 text-desa-950 font-extrabold">Desa Sukapura</span>
+        </div>
+        <p id="footerDeskripsi" class="text-xs text-desa-200 leading-relaxed max-w-md">
+          <strong>Sistem Informasi Desa Unggul Rempug Uninga</strong> — Platform keterbukaan informasi publik, layanan masyarakat, pos tanggap darurat, dan katalog UMKM Pemerintah Desa Sukapura, Kecamatan Rawamerta, Kabupaten Karawang, Jawa Barat 41382.
+        </p>
+        <p class="text-[11px] text-desa-300 font-mono">
+          ID Sesi Warga: <span id="footerUserId" class="text-padi-400">memuat...</span>
+        </p>
+      </div>
+      <div class="md:col-span-4 space-y-2 text-xs">
+        <h3 class="font-bold text-white uppercase tracking-wider mb-3">Akses Cepat Menu</h3>
+        <div class="grid grid-cols-2 gap-2">
+          <button onclick="siduruApp.navigate('struktur')" class="text-left hover:text-padi-400 transition">1. Struktur Organisasi</button>
+          <button onclick="siduruApp.navigate('berita')" class="text-left hover:text-padi-400 transition">2. Berita Desa</button>
+          <button onclick="siduruApp.navigate('keuangan')" class="text-left hover:text-padi-400 transition">3. Keuangan APBDes</button>
+          <button onclick="siduruApp.navigate('layanan')" class="text-left hover:text-padi-400 transition">4. Alur Kepegawaian</button>
+          <button onclick="siduruApp.navigate('darurat')" class="text-left text-red-300 hover:text-red-200 font-bold transition">5. Pos Darurat</button>
+          <button onclick="siduruApp.navigate('laporan')" class="text-left hover:text-padi-400 transition">6. Laporan Warga</button>
+          <button onclick="siduruApp.navigate('lapak')" class="text-left hover:text-padi-400 transition">7. Lapak UMKM</button>
+          <a href="./admin.html" class="text-left text-padi-400 hover:text-padi-200 font-bold transition"><i class="fa-solid fa-lock mr-1"></i>Panel Admin</a>
+        </div>
+      </div>
+      <div class="md:col-span-3 space-y-2.5 text-xs">
+        <h3 class="font-bold text-white uppercase tracking-wider mb-3">Lokasi & Darurat</h3>
+        <a id="footerMapsLink" href="https://maps.app.goo.gl/N9zggCvzTcp4SLCd9" target="_blank" rel="noopener noreferrer"
+           class="flex items-center gap-2 hover:text-padi-400 transition">
+          <i class="fa-solid fa-map-location-dot text-padi-400"></i>
+          Buka Peta Kantor Desa
+        </a>
+        <p class="flex items-center gap-2">
+          <i class="fa-solid fa-phone-volume text-red-400"></i>
+          Darurat Nasional: <a href="tel:112" class="font-bold text-white hover:underline">112</a>
+        </p>
+        <p class="flex items-center gap-2">
+          <i class="fa-solid fa-shield-halved text-emerald-400"></i>
+          Polri: <a href="tel:110" class="font-bold text-white hover:underline">110</a>
+        </p>
+      </div>
+    </div>
+    <div id="footerCopyright" class="max-w-7xl mx-auto px-4 sm:px-6 mt-8 pt-5 border-t border-desa-800/80 text-center text-[11px] text-desa-300">
+      © 2026 Pemerintah Desa Sukapura, Kecamatan Rawamerta, Kabupaten Karawang — Dibangun dengan semangat <em>Rempug & Uninga</em>.
+    </div>
+  </footer>
+
+  <!-- Bottom Navigation Bar khusus Mobile (< md) -->
+  <nav class="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t border-slate-200 shadow-2xl px-1.5 py-1.5">
+    <div class="grid grid-cols-5 gap-1">
+      <button data-mnav="beranda" onclick="siduruApp.navigate('beranda')" class="mnav-btn flex flex-col items-center justify-center py-1 rounded-xl text-[10px] font-semibold">
+        <i class="fa-solid fa-house text-base mb-0.5"></i>
+        <span>Beranda</span>
+      </button>
+      <button data-mnav="keuangan" onclick="siduruApp.navigate('keuangan')" class="mnav-btn flex flex-col items-center justify-center py-1 rounded-xl text-[10px] font-semibold">
+        <i class="fa-solid fa-chart-pie text-base mb-0.5"></i>
+        <span>APBDes</span>
+      </button>
+      <button data-mnav="darurat" onclick="siduruApp.navigate('darurat')" class="mnav-btn flex flex-col items-center justify-center py-1 rounded-xl text-[10px] font-bold bg-red-600 text-white shadow">
+        <i class="fa-solid fa-truck-medical text-base mb-0.5"></i>
+        <span>Darurat</span>
+      </button>
+      <button data-mnav="laporan" onclick="siduruApp.navigate('laporan')" class="mnav-btn flex flex-col items-center justify-center py-1 rounded-xl text-[10px] font-semibold">
+        <i class="fa-solid fa-bullhorn text-base mb-0.5"></i>
+        <span>Lapor</span>
+      </button>
+      <button data-mnav="lapak" onclick="siduruApp.navigate('lapak')" class="mnav-btn flex flex-col items-center justify-center py-1 rounded-xl text-[10px] font-semibold">
+        <i class="fa-solid fa-store text-base mb-0.5"></i>
+        <span>Lapak</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ===================================================================== -->
+  <!-- MODALS (LAPORAN WARGA, LAPAK UMKM, DETAIL BERITA, DIALOG KONFIRMASI)  -->
+  <!-- ===================================================================== -->
+
+  <!-- Modal 1: Buat Laporan Warga -->
+  <div id="modalLaporan" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-5 bg-slate-900/60 backdrop-blur-sm">
+    <div class="bg-white w-full max-w-xl rounded-3xl shadow-2xl max-h-[92vh] overflow-y-auto">
+      <div class="sticky top-0 bg-white px-6 py-4 border-b border-slate-100 flex items-center justify-between z-10 rounded-t-3xl">
+        <div>
+          <h3 class="font-extrabold text-lg text-slate-900">Kirim Laporan Warga</h3>
+          <p class="text-xs text-slate-500">Laporan langsung tampil terbuka untuk masyarakat & Pemdes Sukapura.</p>
+        </div>
+        <button type="button" onclick="siduruApp.closeModal('modalLaporan')" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 flex items-center justify-center">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <form id="formLaporan" class="p-6 space-y-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Nama Pelapor *</label>
+            <input name="pelapor" required placeholder="Nama Anda / Inisial"
+                   class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:ring-2 focus:ring-orange-500 focus:outline-none text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Kategori Laporan *</label>
+            <select name="kategori" required
+                    class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:ring-2 focus:ring-orange-500 focus:outline-none text-sm font-medium">
+              <option value="Penerangan Jalan (PJU)">Penerangan Jalan (PJU)</option>
+              <option value="Perbaikan Jalan">Perbaikan Jalan</option>
+              <option value="Pengerukan / Irigasi">Pengerukan / Irigasi</option>
+              <option value="Kebersihan & Sampah">Kebersihan & Sampah</option>
+              <option value="Keamanan & Sosial">Keamanan & Sosial</option>
+              <option value="Aspirasi Lainnya">Aspirasi Lainnya</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Alamat / Lokasi Kejadian *</label>
+          <input name="alamat" required placeholder="Contoh: Dusun Sukamaju RT 03/RW 01 dekat jembatan"
+                 class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:ring-2 focus:ring-orange-500 focus:outline-none text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Keterangan Detail *</label>
+          <textarea name="keterangan" required rows="3" placeholder="Jelaskan kondisi masalah dan usulan penanganan..."
+                    class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:ring-2 focus:ring-orange-500 focus:outline-none text-sm"></textarea>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Upload Foto Bukti (Opsional)</label>
+          <label class="flex flex-col items-center justify-center w-full h-32 border-2 border-dashed border-slate-300 hover:border-orange-400 rounded-2xl cursor-pointer bg-slate-50 transition overflow-hidden relative">
+            <input id="inputFotoLaporan" type="file" accept="image/*" class="hidden" />
+            <div id="previewFotoLaporanBox" class="text-center p-3">
+              <i class="fa-solid fa-cloud-arrow-up text-2xl text-orange-500 mb-1"></i>
+              <p class="text-xs font-semibold text-slate-600">Ketuk untuk pilih foto dari kamera/galeri</p>
+              <p class="text-[11px] text-slate-400">Otomatis dikompres agar ringan & cepat</p>
+            </div>
+            <img id="previewFotoLaporanImg" class="hidden w-full h-full object-cover" alt="Pratinjau foto laporan" />
+          </label>
+          <button id="btnClearFotoLaporan" type="button" onclick="siduruApp.clearPhoto('laporan')" class="hidden mt-1.5 text-xs font-semibold text-red-600 hover:underline">
+            <i class="fa-solid fa-trash mr-1"></i> Hapus foto terpilih
+          </button>
+        </div>
+        <button type="submit" id="btnSubmitLaporan"
+                class="w-full py-3.5 rounded-2xl bg-orange-600 hover:bg-orange-700 text-white font-extrabold text-sm shadow-md transition flex items-center justify-center gap-2">
+          <i class="fa-solid fa-paper-plane"></i>
+          Kirim & Publikasikan Laporan
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal 2: Pasang Lapak Warga (UMKM & Jasa) -->
+  <div id="modalLapak" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-5 bg-slate-900/60 backdrop-blur-sm">
+    <div class="bg-white w-full max-w-xl rounded-3xl shadow-2xl max-h-[92vh] overflow-y-auto">
+      <div class="sticky top-0 bg-white px-6 py-4 border-b border-slate-100 flex items-center justify-between z-10 rounded-t-3xl">
+        <div>
+          <h3 class="font-extrabold text-lg text-slate-900">Daftarkan Usaha / Jasa Warga</h3>
+          <p class="text-xs text-slate-500">Gratis untuk seluruh pelaku UMKM & penyedia jasa Desa Sukapura.</p>
+        </div>
+        <button type="button" onclick="siduruApp.closeModal('modalLapak')" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 flex items-center justify-center">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <form id="formLapak" class="p-6 space-y-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Jenis Usaha *</label>
+            <select name="jenis" required
+                    class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:ring-2 focus:ring-desa-500 focus:outline-none text-sm font-medium">
+              <option value="Kuliner & Makanan">Kuliner & Makanan</option>
+              <option value="Jasa & Bengkel">Jasa & Bengkel</option>
+              <option value="Pertanian & Hasil Bumi">Pertanian & Hasil Bumi</option>
+              <option value="Warung & Fashion">Warung & Fashion</option>
+              <option value="Kerajinan & Lainnya">Kerajinan & Lainnya</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Nama Usaha / Produk *</label>
+            <input name="namaUsaha" required placeholder="Contoh: Seblak Teh Rina"
+                   class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:ring-2 focus:ring-desa-500 focus:outline-none text-sm" />
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Nama Pemilik *</label>
+            <input name="pemilik" required placeholder="Nama Anda"
+                   class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:ring-2 focus:ring-desa-500 focus:outline-none text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Nomor WhatsApp *</label>
+            <input name="whatsapp" required type="tel" placeholder="0812xxxxxxxx"
+                   class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:ring-2 focus:ring-desa-500 focus:outline-none text-sm" />
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Alamat / Dusun *</label>
+            <input name="alamat" required placeholder="Dusun Sukamaju RT 01/RW 02"
+                   class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:ring-2 focus:ring-desa-500 focus:outline-none text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Kisaran Harga (Opsional)</label>
+            <input name="harga" placeholder="Mulai Rp 15.000"
+                   class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:ring-2 focus:ring-desa-500 focus:outline-none text-sm" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Deskripsi Produk / Jasa *</label>
+          <textarea name="deskripsi" required rows="3" placeholder="Jelaskan keunggulan produk, jam buka, atau layanan pesan antar..."
+                    class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:ring-2 focus:ring-desa-500 focus:outline-none text-sm"></textarea>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Foto Produk / Usaha (Opsional)</label>
+          <label class="flex flex-col items-center justify-center w-full h-32 border-2 border-dashed border-slate-300 hover:border-desa-500 rounded-2xl cursor-pointer bg-slate-50 transition overflow-hidden relative">
+            <input id="inputFotoLapak" type="file" accept="image/*" class="hidden" />
+            <div id="previewFotoLapakBox" class="text-center p-3">
+              <i class="fa-solid fa-image text-2xl text-teal-600 mb-1"></i>
+              <p class="text-xs font-semibold text-slate-600">Pilih foto menarik usaha Anda</p>
+              <p class="text-[11px] text-slate-400">Otomatis dikompres agar rapi & ringan</p>
+            </div>
+            <img id="previewFotoLapakImg" class="hidden w-full h-full object-cover" alt="Pratinjau foto usaha" />
+          </label>
+          <button id="btnClearFotoLapak" type="button" onclick="siduruApp.clearPhoto('lapak')" class="hidden mt-1.5 text-xs font-semibold text-red-600 hover:underline">
+            <i class="fa-solid fa-trash mr-1"></i> Hapus foto terpilih
+          </button>
+        </div>
+        <button type="submit" id="btnSubmitLapak"
+                class="w-full py-3.5 rounded-2xl bg-desa-700 hover:bg-desa-800 text-white font-extrabold text-sm shadow-md transition flex items-center justify-center gap-2">
+          <i class="fa-solid fa-store"></i>
+          Publikasikan ke Lapak Warga
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal 3: Detail Berita -->
+  <div id="modalDetailBerita" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-5 bg-slate-900/60 backdrop-blur-sm">
+    <div id="detailBeritaContent" class="bg-white w-full max-w-2xl rounded-3xl shadow-2xl max-h-[90vh] overflow-y-auto"></div>
+  </div>
+
+  <!-- Modal 4: Dialog Informasi & Konfirmasi (Pengganti alert/confirm bawaan) -->
+  <div id="modalDialog" class="fixed inset-0 z-[60] hidden items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
+    <div id="modalDialogContent" class="bg-white w-full max-w-md rounded-3xl p-6 shadow-2xl space-y-4"></div>
+  </div>
+
+  <!-- Tooltip D3.js -->
+  <div id="d3Tooltip" class="d3-tooltip"></div>
+
+  <!-- Container Toast Notification -->
+  <div id="toastContainer" class="fixed top-4 right-4 z-[70] flex flex-col gap-2 max-w-sm w-[calc(100%-2rem)] pointer-events-none"></div>
+
+  <!-- Script Aplikasi Modular (Path relatif aman untuk GitHub Pages) -->
+  <script type="module" src="./js/app.js"></script>
+  <script type="module" src="./js/live-overrides.js"></script>
+</body>
+</html>
