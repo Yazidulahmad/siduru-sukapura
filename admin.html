@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <!-- ===================================================================== -->
+  <!-- PANEL ADMIN RESMI — SIDURU DESA SUKAPURA                              -->
+  <!-- Sistem Informasi Desa Unggul Rempug Uninga                            -->
+  <!-- ===================================================================== -->
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Panel Admin — SIDURU Desa Sukapura</title>
+  <meta name="robots" content="noindex, nofollow" />
+
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            desa: {
+              50: '#ecfdf5',
+              100: '#d1fae5',
+              200: '#a7f3d0',
+              300: '#6ee7b7',
+              400: '#34d399',
+              500: '#10b981',
+              600: '#059669',
+              700: '#047857',
+              800: '#065f46',
+              900: '#064e3b',
+              950: '#022c22',
+            },
+            padi: {
+              50: '#fffbeb',
+              100: '#fef3c7',
+              400: '#fbbf24',
+              500: '#f59e0b',
+              600: '#d97706',
+              700: '#b45309',
+            }
+          },
+          boxShadow: {
+            'soft': '0 4px 20px -2px rgba(6, 78, 59, 0.08)',
+            'card': '0 10px 30px -10px rgba(6, 78, 59, 0.14)',
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Font Awesome 6 Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer" />
+
+  <!-- Stylesheet Kustom SIDURU -->
+  <link rel="stylesheet" href="./css/style.css" />
+</head>
+<body class="antialiased bg-[#f4f7f5] text-slate-900 selection:bg-desa-200 selection:text-desa-950">
+
+  <!-- ===================================================================== -->
+  <!-- 1. LAYAR LOGIN ADMIN                                                  -->
+  <!-- ===================================================================== -->
+  <div id="adminLoginScreen" class="min-h-screen hero-pattern bg-desa-900 bg-gradient-to-br from-desa-950 via-desa-800 to-desa-700 flex items-center justify-center p-4 sm:p-6">
+    <div class="w-full max-w-md space-y-5">
+
+      <!-- Header Emblem Dual-Logo Resmi Kecil & Rapi di Tengah -->
+      <div class="text-center text-white space-y-3">
+        <div class="flex justify-center">
+          <div class="siduru-logo-emblem siduru-logo-emblem--login inline-flex items-center gap-2 px-3 py-1.5 rounded-2xl bg-white border-2 border-padi-400/70 shadow-lg shrink-0">
+            <div class="siduru-logo-slot siduru-logo-slot--login w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white border border-desa-700/15 overflow-hidden flex items-center justify-center p-1 shrink-0"
+                 style="max-width:42px;max-height:42px;"
+                 title="Kementerian Desa dan PDT RI">
+              <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Logo_Kementerian_Desa_dan_Pembangunan_Daerah_Tertinggal_Republik_Indonesia_(2024).svg?width=160"
+                   alt="Logo Kemendes PDT RI"
+                   width="32" height="32"
+                   referrerpolicy="no-referrer"
+                   class="w-full h-full object-contain block"
+                   style="max-width:100%;max-height:100%;object-fit:contain;display:block;"
+                   onerror="this.style.display='none'; document.getElementById('admKemendesFb')?.classList.remove('hidden');" />
+              <div id="admKemendesFb" class="hidden w-full h-full flex items-center justify-center"></div>
+            </div>
+            <span class="siduru-logo-divider siduru-logo-divider--login w-px h-6 bg-slate-200 shrink-0"></span>
+            <div class="siduru-logo-slot siduru-logo-slot--login w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white border border-desa-700/15 overflow-hidden flex items-center justify-center p-1 shrink-0"
+                 style="max-width:42px;max-height:42px;"
+                 title="Pemerintah Kabupaten Karawang">
+              <img src="https://commons.wikimedia.org/wiki/Special:FilePath/LAMBANG_KABUPATEN_KARAWANG.svg?width=160"
+                   alt="Logo Kab. Karawang"
+                   width="32" height="32"
+                   referrerpolicy="no-referrer"
+                   class="w-full h-full object-contain block"
+                   style="max-width:100%;max-height:100%;object-fit:contain;display:block;"
+                   onerror="this.style.display='none'; document.getElementById('admKarawangFb')?.classList.remove('hidden');" />
+              <div id="admKarawangFb" class="hidden w-full h-full flex items-center justify-center"></div>
+            </div>
+          </div>
+        </div>
+        <div>
+          <span class="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-white/15 border border-white/20 text-[11px] font-bold text-padi-400">
+            <i class="fa-solid fa-shield-halved"></i> Akses Khusus Pengelola Desa
+          </span>
+          <h1 class="text-2xl sm:text-3xl font-black tracking-tight mt-2 text-white">Panel Admin <span class="text-padi-400">SIDURU</span></h1>
+          <p class="text-[11px] font-medium text-desa-100/90 mt-0.5">Sistem Informasi Desa Unggul Rempug Uninga</p>
+          <p class="text-xs text-desa-100 mt-1">Pemerintah Desa Sukapura • Kec. Rawamerta, Kab. Karawang</p>
+        </div>
+      </div>
+
+      <!-- Kartu Form Masuk -->
+      <div class="bg-white rounded-3xl shadow-2xl p-6 sm:p-8 border border-white/40 space-y-5">
+        <div id="loginModeBanner" class="hidden rounded-2xl bg-amber-50 border border-amber-200 px-3.5 py-2.5 text-[11px] text-amber-900"></div>
+
+        <div id="loginErrorBox" class="hidden rounded-2xl bg-red-50 border border-red-200 px-3.5 py-2.5 text-xs text-red-700 font-semibold flex items-start gap-2">
+          <i class="fa-solid fa-circle-exclamation mt-0.5 shrink-0"></i>
+          <span id="loginErrorText"></span>
+        </div>
+
+        <form id="formAdminLogin" class="space-y-4">
+          <div>
+            <label for="loginEmail" class="block text-xs font-bold text-slate-700 mb-1.5">Email Admin Resmi</label>
+            <div class="relative">
+              <i class="fa-regular fa-envelope absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
+              <input id="loginEmail" name="email" type="email" required autocomplete="username"
+                     placeholder="admin@sukapura.desa.id"
+                     class="w-full pl-10 pr-4 py-3 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-desa-600 text-sm font-medium" />
+            </div>
+          </div>
+
+          <div>
+            <label for="loginPassword" class="block text-xs font-bold text-slate-700 mb-1.5">Kata Sandi</label>
+            <div class="relative">
+              <i class="fa-solid fa-lock absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
+              <input id="loginPassword" name="password" type="password" required autocomplete="current-password"
+                     placeholder="Masukkan kata sandi admin"
+                     class="w-full pl-10 pr-11 py-3 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-desa-600 text-sm font-medium" />
+              <button id="btnTogglePassword" type="button" aria-label="Tampilkan sandi"
+                      class="absolute right-2.5 top-1/2 -translate-y-1/2 w-8 h-8 rounded-lg hover:bg-slate-200/70 text-slate-500 flex items-center justify-center">
+                <i class="fa-regular fa-eye text-sm"></i>
+              </button>
+            </div>
+          </div>
+
+          <button id="btnLoginSubmit" type="submit"
+                  class="w-full py-3.5 rounded-2xl bg-desa-800 hover:bg-desa-900 text-white font-extrabold text-sm shadow-lg transition flex items-center justify-center gap-2 disabled:opacity-60">
+            <i class="fa-solid fa-right-to-bracket"></i>
+            <span>Masuk ke Dashboard</span>
+          </button>
+        </form>
+
+        <div class="pt-3 border-t border-slate-100 flex items-center justify-between text-xs">
+          <a href="./" class="font-bold text-desa-700 hover:text-desa-900 inline-flex items-center gap-1.5">
+            <i class="fa-solid fa-arrow-left"></i> Kembali ke Portal Publik
+          </a>
+          <span id="loginConnBadge" class="inline-flex items-center gap-1.5 text-[11px] font-semibold text-slate-500">
+            <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span> Memeriksa...
+          </span>
+        </div>
+      </div>
+
+      <p class="text-center text-[11px] text-desa-200/90">
+        Demi keamanan repositori publik, akun &amp; kata sandi produksi hanya dikelola melalui Firebase Console → Authentication.
+      </p>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- 2. DASHBOARD UTAMA ADMIN                                              -->
+  <!-- ===================================================================== -->
+  <div id="adminDashboard" class="hidden min-h-screen flex">
+
+    <!-- Backdrop Sidebar Mobile -->
+    <div id="adminSidebarBackdrop" class="fixed inset-0 z-40 bg-slate-900/55 backdrop-blur-sm hidden lg:hidden"></div>
+
+    <!-- Sidebar Navigasi Kiri -->
+    <aside id="adminSidebar"
+           class="fixed lg:sticky top-0 left-0 z-50 h-screen w-72 bg-desa-950 text-desa-50 flex flex-col justify-between shadow-2xl transform -translate-x-full lg:translate-x-0 transition-transform duration-200 shrink-0">
+      <div class="flex flex-col min-h-0 flex-1">
+        <!-- Brand Sidebar -->
+        <div class="p-4 border-b border-desa-800/80 flex items-center justify-between gap-2 shrink-0">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <div class="siduru-logo-emblem siduru-logo-emblem--sidebar inline-flex items-center gap-1 px-1.5 py-0.5 rounded-lg bg-white shrink-0">
+              <div class="siduru-logo-slot siduru-logo-slot--sidebar w-6 h-6 rounded-full bg-white overflow-hidden flex items-center justify-center p-0.5 shrink-0"
+                   style="max-width:24px;max-height:24px;">
+                <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Logo_Kementerian_Desa_dan_Pembangunan_Daerah_Tertinggal_Republik_Indonesia_(2024).svg?width=120"
+                     alt="Kemendes"
+                     width="20" height="20"
+                     referrerpolicy="no-referrer"
+                     class="w-full h-full object-contain block"
+                     style="max-width:100%;max-height:100%;object-fit:contain;display:block;"
+                     onerror="this.style.display='none';" />
+              </div>
+              <span class="siduru-logo-divider siduru-logo-divider--sidebar w-px h-4 bg-slate-200 shrink-0"></span>
+              <div class="siduru-logo-slot siduru-logo-slot--sidebar w-6 h-6 rounded-full bg-white overflow-hidden flex items-center justify-center p-0.5 shrink-0"
+                   style="max-width:24px;max-height:24px;">
+                <img src="https://commons.wikimedia.org/wiki/Special:FilePath/LAMBANG_KABUPATEN_KARAWANG.svg?width=120"
+                     alt="Karawang"
+                     width="20" height="20"
+                     referrerpolicy="no-referrer"
+                     class="w-full h-full object-contain block"
+                     style="max-width:100%;max-height:100%;object-fit:contain;display:block;"
+                     onerror="this.style.display='none';" />
+              </div>
+            </div>
+            <div class="min-w-0 leading-tight">
+              <p class="font-black text-base text-white tracking-tight">SIDURU</p>
+              <p class="text-[10px] font-bold text-padi-400 uppercase tracking-wider truncate">Panel Admin Desa</p>
+            </div>
+          </div>
+          <button id="btnCloseSidebar" type="button" class="lg:hidden w-8 h-8 rounded-lg bg-desa-900 text-desa-200 hover:bg-desa-800 flex items-center justify-center" aria-label="Tutup Menu">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+
+        <!-- Daftar Tab Navigasi Admin -->
+        <nav class="flex-1 overflow-y-auto p-3 space-y-1 no-scrollbar" aria-label="Menu Admin">
+          <p class="px-3 pt-1 pb-1 text-[10px] font-bold uppercase tracking-wider text-desa-400">Operasional</p>
+          <button type="button" data-admin-tab="ringkasan" class="adm-tab-btn w-full flex items-center justify-between gap-2.5 px-3.5 py-2.5 rounded-xl text-xs font-semibold transition">
+            <span class="flex items-center gap-2.5"><i class="fa-solid fa-gauge-high w-4 text-center"></i> Ringkasan</span>
+          </button>
+          <button type="button" data-admin-tab="laporan" class="adm-tab-btn w-full flex items-center justify-between gap-2.5 px-3.5 py-2.5 rounded-xl text-xs font-semibold transition">
+            <span class="flex items-center gap-2.5"><i class="fa-solid fa-bullhorn w-4 text-center"></i> Laporan Warga</span>
+            <span id="badgeNavLaporan" class="hidden px-2 py-0.5 rounded-full bg-orange-500 text-white text-[10px] font-black">0</span>
+          </button>
+          <button type="button" data-admin-tab="lapak" class="adm-tab-btn w-full flex items-center justify-between gap-2.5 px-3.5 py-2.5 rounded-xl text-xs font-semibold transition">
+            <span class="flex items-center gap-2.5"><i class="fa-solid fa-store w-4 text-center"></i> Lapak UMKM</span>
+            <span id="badgeNavLapak" class="hidden px-2 py-0.5 rounded-full bg-teal-500 text-white text-[10px] font-black">0</span>
+          </button>
+          <button type="button" data-admin-tab="darurat" class="adm-tab-btn w-full flex items-center justify-between gap-2.5 px-3.5 py-2.5 rounded-xl text-xs font-semibold transition">
+            <span class="flex items-center gap-2.5"><i class="fa-solid fa-truck-medical w-4 text-center"></i> Pos Darurat</span>
+            <span id="badgeNavDarurat" class="hidden px-2 py-0.5 rounded-full bg-red-600 text-white text-[10px] font-black">0</span>
+          </button>
+
+          <p class="px-3 pt-4 pb-1 text-[10px] font-bold uppercase tracking-wider text-desa-400">Konten &amp; Layanan</p>
+          <button type="button" data-admin-tab="berita" class="adm-tab-btn w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-xs font-semibold transition">
+            <i class="fa-solid fa-newspaper w-4 text-center"></i> Berita &amp; Pengumuman
+          </button>
+          <button type="button" data-admin-tab="billboard" class="adm-tab-btn w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-xs font-semibold transition">
+            <i class="fa-solid fa-rectangle-ad w-4 text-center"></i> Billboard Beranda
+          </button>
+          <button type="button" data-admin-tab="formulir" class="adm-tab-btn w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-xs font-semibold transition">
+            <i class="fa-solid fa-file-arrow-down w-4 text-center"></i> Unduh Formulir
+          </button>
+          <button type="button" data-admin-tab="online" class="adm-tab-btn w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-xs font-semibold transition">
+            <i class="fa-solid fa-globe w-4 text-center"></i> Pelayanan Online
+          </button>
+          <button type="button" data-admin-tab="layanan" class="adm-tab-btn w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-xs font-semibold transition">
+            <i class="fa-solid fa-list-check w-4 text-center"></i> Alur Keperluan Warga
+          </button>
+
+          <p class="px-3 pt-4 pb-1 text-[10px] font-bold uppercase tracking-wider text-desa-400">Pemerintahan</p>
+          <button type="button" data-admin-tab="keuangan" class="adm-tab-btn w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-xs font-semibold transition">
+            <i class="fa-solid fa-chart-pie w-4 text-center"></i> Keuangan (APBDes)
+          </button>
+          <button type="button" data-admin-tab="struktur" class="adm-tab-btn w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-xs font-semibold transition">
+            <i class="fa-solid fa-sitemap w-4 text-center"></i> Struktur Organisasi
+          </button>
+          <button type="button" data-admin-tab="pengaturan" class="adm-tab-btn w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-xs font-semibold transition">
+            <i class="fa-solid fa-sliders w-4 text-center"></i> Pengaturan &amp; WA Admin
+          </button>
+        </nav>
+      </div>
+
+      <!-- Footer Info Akun Sidebar -->
+      <div class="p-3.5 border-t border-desa-800/80 space-y-2.5 shrink-0">
+        <div class="px-3 py-2 rounded-xl bg-desa-900/90 border border-desa-800 flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-full bg-padi-500 text-desa-950 font-black text-xs flex items-center justify-center shrink-0">
+            <i class="fa-solid fa-user-shield"></i>
+          </div>
+          <div class="min-w-0">
+            <p class="text-[11px] font-bold text-white truncate">Admin SIDURU</p>
+            <p id="sidebarAdminEmail" class="text-[10px] text-desa-300 truncate">-</p>
+          </div>
+        </div>
+        <div class="flex gap-2">
+          <a href="./" target="_blank" rel="noopener noreferrer"
+             class="flex-1 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white text-[11px] font-bold flex items-center justify-center gap-1.5 transition">
+            <i class="fa-solid fa-arrow-up-right-from-square"></i> Portal Publik
+          </a>
+          <button id="btnAdminLogout" type="button"
+                  class="flex-1 py-2 rounded-xl bg-red-600/90 hover:bg-red-600 text-white text-[11px] font-bold flex items-center justify-center gap-1.5 transition">
+            <i class="fa-solid fa-right-from-bracket"></i> Keluar
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Kolom Konten Utama -->
+    <div class="flex-1 flex flex-col min-w-0">
+      <!-- Top Header Sticky -->
+      <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-slate-200 px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <button id="btnOpenSidebar" type="button"
+                  class="lg:hidden w-10 h-10 rounded-xl bg-desa-50 text-desa-900 border border-desa-200 flex items-center justify-center shrink-0"
+                  aria-label="Buka Menu Admin">
+            <i class="fa-solid fa-bars"></i>
+          </button>
+          <div class="min-w-0">
+            <h1 id="adminHeaderTitle" class="font-extrabold text-base sm:text-lg text-slate-900 truncate">Ringkasan Panel Admin</h1>
+            <p id="adminHeaderSub" class="text-[11px] text-slate-500 truncate hidden sm:block">Kelola konten, laporan warga, layanan, dan pengaturan real-time</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <span id="adminConnBadge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-100 text-slate-700 text-[11px] font-bold">
+            <span id="adminConnDot" class="w-2 h-2 rounded-full bg-amber-400"></span>
+            <span id="adminConnText" class="hidden sm:inline">Memuat...</span>
+          </span>
+          <a href="./" target="_blank" rel="noopener noreferrer"
+             class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-desa-50 hover:bg-desa-100 text-desa-900 border border-desa-200 text-xs font-bold transition">
+            <i class="fa-solid fa-eye"></i> Lihat Portal
+          </a>
+        </div>
+      </header>
+
+      <!-- Area Tab Konten -->
+      <main class="flex-1 p-4 sm:p-6 max-w-7xl w-full mx-auto space-y-6">
+
+        <!-- TAB: RINGKASAN -->
+        <section id="tab-ringkasan" class="adm-tab-section space-y-6"></section>
+
+        <!-- TAB: LAPORAN WARGA -->
+        <section id="tab-laporan" class="adm-tab-section hidden space-y-5"></section>
+
+        <!-- TAB: LAPAK UMKM -->
+        <section id="tab-lapak" class="adm-tab-section hidden space-y-5"></section>
+
+        <!-- TAB: POS DARURAT (Log + Kontak Siaga) -->
+        <section id="tab-darurat" class="adm-tab-section hidden space-y-6"></section>
+
+        <!-- TAB: BERITA & PENGUMUMAN -->
+        <section id="tab-berita" class="adm-tab-section hidden space-y-5"></section>
+
+        <!-- TAB: BILLBOARD BERANDA -->
+        <section id="tab-billboard" class="adm-tab-section hidden space-y-5"></section>
+
+        <!-- TAB: UNDUH FORMULIR -->
+        <section id="tab-formulir" class="adm-tab-section hidden space-y-5"></section>
+
+        <!-- TAB: PELAYANAN ONLINE KARAWANG -->
+        <section id="tab-online" class="adm-tab-section hidden space-y-5"></section>
+
+        <!-- TAB: ALUR KEPERLUAN WARGA -->
+        <section id="tab-layanan" class="adm-tab-section hidden space-y-5"></section>
+
+        <!-- TAB: KEUANGAN (APBDes) -->
+        <section id="tab-keuangan" class="adm-tab-section hidden space-y-5"></section>
+
+        <!-- TAB: STRUKTUR ORGANISASI -->
+        <section id="tab-struktur" class="adm-tab-section hidden space-y-5"></section>
+
+        <!-- TAB: PENGATURAN & WA ADMIN -->
+        <section id="tab-pengaturan" class="adm-tab-section hidden space-y-6"></section>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL FORM & EDITOR ADMIN                                             -->
+  <!-- ===================================================================== -->
+  <div id="adminFormModal" class="fixed inset-0 z-[60] hidden items-center justify-center p-3 sm:p-5 bg-slate-900/60 backdrop-blur-sm">
+    <div id="adminFormModalBox" class="bg-white w-full max-w-2xl rounded-3xl shadow-2xl max-h-[92vh] overflow-y-auto"></div>
+  </div>
+
+  <!-- MODAL KONFIRMASI / LIGHTBOX / DIALOG UMUM (Bebas alert/confirm) -->
+  <div id="adminDialogModal" class="fixed inset-0 z-[70] hidden items-center justify-center p-4 bg-slate-900/65 backdrop-blur-sm">
+    <div id="adminDialogModalBox" class="bg-white w-full max-w-md rounded-3xl p-6 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto"></div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="adminToastContainer" class="fixed top-4 right-4 z-[90] flex flex-col gap-2 max-w-sm w-[calc(100%-2rem)] pointer-events-none"></div>
+
+  <!-- Skrip Utama Panel Admin -->
+  <script type="module" src="./js/admin.js"></script>
+</body>
+</html>
