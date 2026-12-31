@@ -1,0 +1,604 @@
+/* =========================================================================
+   SIDURU — Desa Sukapura
+   Stylesheet kustom (palet Putih / Teal SIDURU)
+   Design tokens:
+   - Putih        #ffffff
+   - Abu Lembut   #f0f1f2
+   - Teal SIDURU  #1c927d
+   - Teal Soft    #e8f5f2
+   - Border Aktif #9fd4c9
+   - Teks Gelap   #282d30
+   ========================================================================= */
+
+:root {
+  --siduru-white: #ffffff;
+  --siduru-soft: #f0f1f2;
+  --siduru-teal: #1c927d;
+  --siduru-teal-soft: #e8f5f2;
+  --siduru-border: #9fd4c9;
+  --siduru-ink: #282d30;
+  --siduru-gold: #c9a227;
+
+  --desa-950: #0a332c;
+  --desa-900: #0e463c;
+  --desa-800: #11574a;
+  --desa-700: #146b5c;
+  --padi-500: #f59e0b;
+  --padi-400: #fbbf24;
+}
+
+/* Mencegah scroll horizontal pada layar sempit tanpa merusak position: sticky */
+html,
+body {
+  overflow-x: clip;
+  max-width: 100%;
+}
+
+body {
+  font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  background-color: var(--siduru-soft);
+  color: var(--siduru-ink);
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Ruang aman bawah di mobile agar konten paling bawah tidak tertutup bottom nav */
+@media (max-width: 767px) {
+  body.has-bottom-nav {
+    padding-bottom: calc(5.25rem + env(safe-area-inset-bottom, 0px));
+  }
+}
+
+/* Latar hero putih dengan aksen teal lembut */
+.hero-pattern {
+  background-color: #ffffff;
+  background-image:
+    radial-gradient(circle at 88% 12%, rgba(28, 146, 125, 0.10) 0%, transparent 42%),
+    radial-gradient(circle at 8% 92%, rgba(28, 146, 125, 0.08) 0%, transparent 46%),
+    linear-gradient(135deg, #ffffff 0%, #f7fcfb 55%, #eef8f5 100%);
+}
+
+.billboard-surface {
+  background:
+    radial-gradient(circle at 95% 15%, rgba(28, 146, 125, 0.08) 0%, transparent 42%),
+    linear-gradient(135deg, #ffffff 0%, #f7fcfb 65%, #ffffff 100%);
+}
+
+/* Pembungkus dual-logo resmi pada pojok kiri header */
+.siduru-logo-emblem {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.25rem 0.375rem;
+  border-radius: 0.75rem;
+  background-color: #ffffff;
+  border: 1px solid rgba(28, 146, 125, 0.22);
+  box-shadow: 0 2px 8px -2px rgba(40, 45, 48, 0.1);
+  flex-shrink: 0;
+  line-height: 0;
+}
+
+.siduru-logo-slot {
+  position: relative;
+  width: 24px;
+  height: 24px;
+  min-width: 24px;
+  min-height: 24px;
+  max-width: 24px;
+  max-height: 24px;
+  border-radius: 9999px;
+  overflow: hidden;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background-color: #ffffff;
+  padding: 1px;
+  flex-shrink: 0;
+}
+
+.siduru-logo-divider {
+  width: 1px;
+  height: 16px;
+  background-color: #e2e8f0;
+  flex-shrink: 0;
+}
+
+@media (min-width: 640px) {
+  .siduru-logo-slot {
+    width: 28px;
+    height: 28px;
+    min-width: 28px;
+    min-height: 28px;
+    max-width: 28px;
+    max-height: 28px;
+  }
+
+  .siduru-logo-divider {
+    height: 20px;
+  }
+}
+
+.siduru-logo-slot img,
+.siduru-logo-slot svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+
+.header-acronym {
+  display: block;
+  max-width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Efek hover kartu halus */
+.card-hover {
+  transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+}
+
+@media (hover: hover) {
+  .card-hover:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 14px 32px -14px rgba(40, 45, 48, 0.22);
+  }
+}
+
+/* Transisi pergantian halaman SPA */
+.page-section {
+  animation: fadeSlideUp 0.28s ease-out;
+}
+
+@keyframes fadeSlideUp {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Efek denyut lembut untuk layanan darurat */
+@keyframes pulseRing {
+  0% {
+    box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.45);
+  }
+  70% {
+    box-shadow: 0 0 0 12px rgba(220, 38, 38, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(220, 38, 38, 0);
+  }
+}
+
+.pulse-emergency {
+  animation: pulseRing 2.1s infinite;
+}
+
+/* =========================================================================
+   BAGAN STRUKTUR ORGANISASI DESA
+   Kartu putih, garis teal lembut, label bertingkat 1–6
+   ========================================================================= */
+
+.org-bagan {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+}
+
+.org-tier {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+}
+
+.org-tier-head {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  width: 100%;
+  margin-bottom: 0.85rem;
+}
+
+.org-tier-head__line {
+  flex: 1 1 0;
+  min-width: 0.75rem;
+  height: 2px;
+  border-radius: 9999px;
+  background-color: #cfe9e2;
+}
+
+.org-tier-head--plain {
+  justify-content: center;
+}
+
+.org-tier-head--plain .org-tier-head__line {
+  display: none;
+}
+
+.org-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  padding: 0.3rem 0.9rem;
+  border-radius: 9999px;
+  font-size: 10px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  line-height: 1.3;
+  text-align: center;
+}
+
+.org-pill--dark {
+  background-color: #0f4a3f;
+  color: #e8cd85;
+}
+
+.org-pill--mint {
+  background-color: #dcf1ec;
+  color: #146b5c;
+}
+
+.org-pill--teal {
+  background-image: linear-gradient(135deg, #2f9b83, #1c6e5c);
+  color: #ffffff;
+  box-shadow: 0 8px 18px -12px rgba(28, 146, 125, 0.9);
+}
+
+.org-pill--sky {
+  background-color: #dbeafe;
+  color: #1e40af;
+}
+
+.org-pill--ink {
+  background-color: #1f2937;
+  color: #ffffff;
+}
+
+/* Garis penghubung vertikal antar tingkat */
+.org-line-v {
+  width: 2px;
+  background-color: var(--siduru-border);
+  margin: 0 auto;
+}
+
+/* Kompatibilitas komponen lama */
+.org-connector-h {
+  height: 2px;
+  background-color: #cfe9e2;
+  border-radius: 9999px;
+  margin: 0 auto;
+}
+
+.org-tier-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  padding: 0.3rem 0.85rem;
+  border-radius: 9999px;
+  font-size: 10px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  text-align: center;
+  line-height: 1.25;
+}
+
+/* Grid kartu bagan: rata tengah walau jumlah kartu ganjil */
+.org-grid {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: stretch;
+  gap: 0.625rem;
+  width: 100%;
+  max-width: 42rem;
+  margin: 0 auto;
+}
+
+.org-grid > .org-card {
+  flex: 0 1 calc(50% - 0.3125rem);
+  min-width: 8.5rem;
+  max-width: 15.5rem;
+}
+
+@media (min-width: 640px) {
+  .org-grid > .org-card {
+    flex: 0 1 calc(33.333% - 0.42rem);
+  }
+}
+
+/* Kartu pegawai / perangkat desa */
+.org-card {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  text-align: center;
+  background-color: #ffffff;
+  border: 1px solid #cfe9e2;
+  border-radius: 16px;
+  padding: 0.8rem 0.7rem;
+  width: 100%;
+  height: 100%;
+  transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+}
+
+@media (hover: hover) {
+  .org-card:hover {
+    transform: translateY(-2px);
+    border-color: var(--siduru-border);
+    box-shadow: 0 14px 26px -18px rgba(40, 45, 48, 0.28);
+  }
+}
+
+.org-card--kades {
+  background-image: linear-gradient(150deg, #17624f 0%, #0f4a3f 100%);
+  border: 2px solid var(--siduru-gold);
+  border-radius: 20px;
+  padding: 1.35rem 1.25rem 1.2rem;
+  max-width: 30rem;
+  box-shadow: 0 16px 34px -18px rgba(15, 74, 63, 0.6);
+}
+
+.org-card--sekdes {
+  border: 2px solid var(--siduru-border);
+  border-radius: 18px;
+  padding: 1.1rem 1rem;
+  max-width: 24rem;
+  box-shadow: 0 12px 26px -20px rgba(28, 146, 125, 0.75);
+}
+
+.org-card--bpd {
+  background-color: #fffbeb;
+  border: 1.5px dashed #f2c76a;
+  max-width: 13.5rem;
+  padding: 0.7rem 0.6rem;
+}
+
+.org-card--staf {
+  max-width: 22rem;
+}
+
+.org-card--kadus {
+  background-color: #fbfefd;
+  border: 1.5px solid var(--siduru-border);
+}
+
+.org-card--rw {
+  background-color: #f1f6fc;
+  border: 1px solid #cfe0f5;
+}
+
+.org-card--rt {
+  background-color: #ffffff;
+  border: 1px solid #e2e8f0;
+}
+
+/* Avatar / foto bulat */
+.org-ava {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+  overflow: hidden;
+  background-color: var(--siduru-teal-soft);
+  flex-shrink: 0;
+  margin-bottom: 0.55rem;
+}
+
+.org-ava svg,
+.org-ava img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top center;
+}
+
+.org-ava--lg {
+  width: 5.25rem;
+  height: 5.25rem;
+  border: 3px solid #d9b45f;
+  background-color: rgba(255, 255, 255, 0.14);
+  margin-bottom: 0.8rem;
+}
+
+.org-ava--md {
+  width: 4rem;
+  height: 4rem;
+  border: 2px solid var(--siduru-border);
+  background-color: #146b5c;
+  margin-bottom: 0.65rem;
+}
+
+.org-ava--sm {
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 2px solid #d9efe9;
+}
+
+.org-ava--xs {
+  width: 2.25rem;
+  height: 2.25rem;
+  border: 2px solid #d9efe9;
+  margin-bottom: 0.4rem;
+}
+
+/* Teks jabatan & nama pada kartu */
+.org-role {
+  margin: 0;
+  font-size: 10px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  line-height: 1.3;
+  word-break: break-word;
+}
+
+.org-role--kades {
+  font-size: 11px;
+  color: #e6c979;
+  letter-spacing: 0.08em;
+}
+
+.org-role--teal {
+  color: var(--siduru-teal);
+}
+
+.org-role--rw {
+  color: #2f6fb3;
+}
+
+.org-role--rt {
+  color: #6b7684;
+}
+
+.org-role--bpd {
+  color: #b45309;
+}
+
+.org-name {
+  margin: 0.18rem 0 0;
+  font-weight: 800;
+  color: var(--siduru-ink);
+  line-height: 1.3;
+  word-break: break-word;
+}
+
+.org-name--kades {
+  font-size: 1.05rem;
+  color: #ffffff;
+}
+
+.org-name--sekdes {
+  font-size: 0.95rem;
+}
+
+.org-name--small {
+  font-size: 0.8rem;
+}
+
+.org-sub {
+  margin: 0.15rem 0 0;
+  font-size: 9.5px;
+  color: #7b8794;
+  line-height: 1.25;
+}
+
+.org-flag {
+  margin-top: 0.35rem;
+  display: inline-flex;
+  padding: 0.05rem 0.4rem;
+  border-radius: 6px;
+  background-color: var(--siduru-teal-soft);
+  color: #146b5c;
+  font-size: 9px;
+  font-weight: 800;
+}
+
+.org-wa {
+  margin-top: 0.5rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.1rem 0.45rem;
+  border-radius: 9999px;
+  font-size: 9.5px;
+  font-weight: 800;
+  border: 1px solid #cfe9e2;
+  background-color: var(--siduru-teal-soft);
+  color: #146b5c;
+  transition: background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+}
+
+.org-wa:hover {
+  background-color: var(--siduru-teal);
+  border-color: var(--siduru-teal);
+  color: #ffffff;
+}
+
+.org-card--kades .org-wa {
+  background-color: rgba(255, 255, 255, 0.16);
+  border-color: rgba(255, 255, 255, 0.35);
+  color: #ffffff;
+}
+
+.org-card--kades .org-wa:hover {
+  background-color: var(--siduru-gold);
+  border-color: var(--siduru-gold);
+  color: #282d30;
+}
+
+/* Pembingkaian foto pegawai agar kepala/wajah tidak terpotong */
+.foto-pegawai-cover {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top center;
+}
+
+/* Tooltip grafik D3.js (z-index 45 agar selalu di bawah modal z-[60]/z-[70]) */
+.d3-tooltip {
+  position: fixed;
+  pointer-events: none;
+  background: rgba(40, 45, 48, 0.96);
+  color: #ffffff;
+  padding: 8px 12px;
+  border-radius: 10px;
+  font-size: 12px;
+  line-height: 1.45;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.22);
+  border: 1px solid rgba(28, 146, 125, 0.45);
+  z-index: 45;
+  transition: opacity 0.14s ease;
+  max-width: 240px;
+}
+
+/* Scrollbar halus untuk strip navigasi tablet & galeri thumbnail */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Galeri thumbnail aktif */
+.gallery-thumb-active {
+  border-color: var(--siduru-teal) !important;
+  box-shadow: 0 0 0 2px rgba(28, 146, 125, 0.35);
+}
+
+/* Safe area padding untuk navigasi bawah pada ponsel modern */
+.safe-bottom-nav {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+/* Menghormati preferensi pengurangan animasi pengguna */
+@media (prefers-reduced-motion: reduce) {
+  .page-section,
+  .pulse-emergency {
+    animation: none !important;
+  }
+
+  .card-hover,
+  .d3-tooltip {
+    transition: none !important;
+  }
+}
